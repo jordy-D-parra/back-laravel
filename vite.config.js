@@ -68,6 +68,10 @@ export default defineConfig({
                 'resources/css/admin-reportes.css',
                 'resources/js/admin-reportes.js',
 
+                // Auditoria
+                'resources/js/admin-auditoria.js',
+                
+
                 // Login y utilidades
                 'resources/css/auth/login.css',
                 'resources/js/auth/login.js',
