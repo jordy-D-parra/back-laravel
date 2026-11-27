@@ -36,7 +36,7 @@ export default defineConfig({
                 'resources/css/admin-inventario.css',
                 'resources/js/admin-inventario.js',
 
-                // ✅ Módulo de Importación de Activos (dentro de Inventario)
+                // Módulo de Importación de Activos (dentro de Inventario)
                 'resources/css/admin-importar.css',
                 'resources/js/admin-importar.js',
 
@@ -55,6 +55,10 @@ export default defineConfig({
                 // Módulo de Solicitudes
                 'resources/css/admin-solicitudes.css',
                 'resources/js/admin-solicitudes.js',
+
+                // Módulo de Préstamos
+                'resources/css/admin-prestamos.css',
+                'resources/js/admin-prestamos.js',
 
                 // Módulo de Fichas de Soporte
                 'resources/css/admin-soporte.css',
