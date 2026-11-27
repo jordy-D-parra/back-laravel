@@ -41,6 +41,16 @@ class UsuarioAdminSeeder extends Seeder
         // ============================================
         // Cada usuario se asocia a un trabajador por CÉDULA (solo dígitos, sin V-)
         $usuariosData = [
+            // ========== 0: USUARIO DE PRUEBA PÚBLICO ==========
+            [
+                'cedula_trabajador' => '00000001',   // ⚠️ Debe existir en la tabla trabajadores
+                'usuario' => 'prueba',
+                'password' => 'prueba',
+                'rol' => 'admin',
+                'status' => 'activo',
+                'must_change_password' => false,
+            ],
+
             // ========== 1-2: ADMINISTRADORES PRINCIPALES ==========
             [
                 'cedula_trabajador' => '12345678',
@@ -262,6 +272,7 @@ class UsuarioAdminSeeder extends Seeder
         $this->command->newLine();
         $this->command->info('🔑 CREDENCIALES DE PRUEBA:');
         $this->command->line('   ─────────────────────────────────────');
+        $this->command->line('   PRUEBA:     prueba / prueba   (admin público)');
         $this->command->line('   ADMIN:      jordy / Mortadela1$');
         $this->command->line('   ADMIN:      melo / Melo2004$');
         $this->command->line('   INGENIERO:  mgonzalez / Ingeniero2024$');
