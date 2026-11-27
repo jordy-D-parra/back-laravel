@@ -9,9 +9,21 @@ class TrabajadorSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('👥 Creando 20 trabajadores de demostración...');
+        $this->command->info('👥 Creando 21 trabajadores de demostración...');
 
         $trabajadores = [
+            // ============ 0. TRABAJADOR DE PRUEBA PÚBLICO ============
+            [
+                'cedula' => '00000001',
+                'nombre' => 'Usuario',
+                'apellido' => 'Prueba',
+                'departamento' => 'Informática',
+                'cargo' => 'Visitante',
+                'especialidad' => 'Acceso de demostración',
+                'telefono' => '0000-0000000',
+                'email' => 'prueba@demo.local',
+            ],
+
             // ============ 1. ADMINISTRADOR PRINCIPAL ============
             [
                 'cedula' => '12345678',
@@ -158,7 +170,7 @@ class TrabajadorSeeder extends Seeder
 
             // ============ 13. SECRETARIA ============
             [
-                'cedula' => '13456789',   // ⚠️ antes era 17890123 (duplicada con María González)
+                'cedula' => '13456789',
                 'nombre' => 'Patricia',
                 'apellido' => 'Mendoza',
                 'departamento' => 'Administración',
@@ -206,7 +218,7 @@ class TrabajadorSeeder extends Seeder
 
             // ============ 17. ELECTRICISTA ============
             [
-                'cedula' => '20456789',   // ⚠️ antes era 20123456 (duplicada con Luis Pérez)
+                'cedula' => '20456789',
                 'nombre' => 'Alberto',
                 'apellido' => 'Vargas',
                 'departamento' => 'Mantenimiento',
