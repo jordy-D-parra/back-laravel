@@ -122,23 +122,5 @@
     // Ejecutar INMEDIATAMENTE para evitar flash blanco
     init();
 
-    // Exponer API pública (opcional)
-    window.DarkMode = {
-        toggle: function () {
-            const activo = !document.body.classList.contains(BODY_CLASS);
-            aplicarModoOscuro(activo);
-            localStorage.setItem(STORAGE_KEY, activo.toString());
-        },
-        enable: function () {
-            aplicarModoOscuro(true);
-            localStorage.setItem(STORAGE_KEY, 'true');
-        },
-        disable: function () {
-            aplicarModoOscuro(false);
-            localStorage.setItem(STORAGE_KEY, 'false');
-        },
-        isEnabled: function () {
-            return document.body.classList.contains(BODY_CLASS);
-        }
-    };
+    
 })();
