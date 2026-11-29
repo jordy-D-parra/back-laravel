@@ -5,10 +5,10 @@ namespace App\Mail;
 use App\Models\Solicitud;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Attachment;
 
 class ActaRetiroMail extends Mailable
 {
@@ -16,8 +16,9 @@ class ActaRetiroMail extends Mailable
 
     public function __construct(
         public Solicitud $solicitud,
-        public $pdf,
-        public string $mensaje
+        public string $pdfContent,
+        public string $mensaje,
+        public array $data = [],
     ) {}
 
     public function envelope(): Envelope
@@ -33,7 +34,8 @@ class ActaRetiroMail extends Mailable
             view: 'emails.acta-retiro-body',
             with: [
                 'solicitud' => $this->solicitud,
-                'mensaje' => $this->mensaje,
+                'mensaje'   => $this->mensaje,
+                'data'      => $this->data,
             ]
         );
     }
@@ -42,7 +44,7 @@ class ActaRetiroMail extends Mailable
     {
         return [
             Attachment::fromData(
-                fn () => $this->pdf->output(),
+                fn () => $this->pdfContent,
                 'Acta_Retiro_' . $this->solicitud->id . '.pdf'
             )->withMime('application/pdf'),
         ];

@@ -65,6 +65,22 @@
             white-space: pre-line;
             font-size: 14px;
         }
+        .acta-insertada {
+            margin: 24px 0;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 8px;
+        }
+        .acta-insertada .acta-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
         .instrucciones {
             background: #fff3cd;
             border-radius: 12px;
@@ -131,6 +147,12 @@
         </div>
 
         <span class="badge-adjunto">📎 PDF Adjunto: Acta de Retiro</span>
+
+        {{-- ===== ACTA ORIGINAL INSERTADA ===== --}}
+        <div class="acta-insertada">
+            <div class="acta-label">Copia del Acta de Retiro</div>
+            @include('emails.acta-retiro', ['data' => $data])
+        </div>
 
         <div class="instrucciones">
             <strong>📌 Instrucciones:</strong>

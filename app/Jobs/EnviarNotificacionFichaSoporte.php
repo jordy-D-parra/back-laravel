@@ -10,12 +10,14 @@ use App\Models\Responsable;
 use App\Models\Activo;
 use App\Models\Notificacion;
 use App\Services\NotificacionService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class EnviarNotificacionFichaSoporte implements ShouldQueue
 {
@@ -80,10 +82,100 @@ class EnviarNotificacionFichaSoporte implements ShouldQueue
         // 2. Notificar al tecnico
         $this->notificarTecnico($ficha, $notificacionService);
 
+        // 3. Generar y enviar PDF del Informe Técnico al finalizar
+        if ($this->evento === 'finalizada') {
+            try {
+                $this->generarYEnviarInformeTecnico($ficha);
+            } catch (\Throwable $e) {
+                Log::error('[Job Soporte] Error al generar/enviar informe técnico: ' . $e->getMessage(), [
+                    'ficha_id' => $ficha->id,
+                    'trace' => $e->getTraceAsString(),
+                ]);
+                throw $e;
+            }
+        }
+
         Log::info("[Job Soporte] Notificacion completada", [
             'ficha_id' => $ficha->id,
             'evento' => $evento,
         ]);
+    }
+
+    protected function generarYEnviarInformeTecnico(FichaSoporte $ficha): void
+    {
+        $responsable = $this->obtenerResponsableConEmail($ficha->activo);
+
+        if (!$responsable || empty($responsable->email)) {
+            Log::warning("[Job Soporte] No se pudo enviar informe técnico PDF: responsable sin email", [
+                'ficha_id' => $ficha->id,
+            ]);
+            return;
+        }
+
+        $dataInforme = $this->prepararDatosInformeTecnico($ficha, $responsable);
+
+        $pdfBinary = Pdf::loadView('admin.actas.entrega-pdf', [
+            'data'  => $dataInforme,
+            'ficha' => $ficha,
+        ])->setPaper('letter', 'portrait')->output();
+
+        $activo = $ficha->activo;
+        $mensaje = "Le informamos que la ficha de soporte #{$ficha->id} ha sido FINALIZADA.\n\n";
+        $mensaje .= "Adjunto encontrará el Informe Técnico y Acta de Entrega correspondiente.\n\n";
+        $mensaje .= "Equipo: " . ($activo?->serial ?? 'N/A') . "\n";
+        $mensaje .= "Fecha de salida: " . ($ficha->fecha_salida?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i')) . "\n\n";
+        $mensaje .= "Gracias.";
+
+        Mail::send('emails.informe-tecnico-body', [
+            'ficha'   => $ficha,
+            'mensaje' => $mensaje,
+            'data'    => $dataInforme,
+        ], function ($mail) use ($responsable, $ficha, $pdfBinary) {
+            $mail->to($responsable->email, $responsable->nombre)
+                 ->subject('🔧 Informe Técnico y Acta de Entrega - Ficha #' . $ficha->id)
+                 ->attachData($pdfBinary, 'Informe_Tecnico_' . $ficha->id . '.pdf', [
+                     'mime' => 'application/pdf',
+                 ]);
+        });
+
+        Log::info("[Job Soporte] ✅ Informe técnico PDF enviado", [
+            'ficha_id' => $ficha->id,
+            'email'    => $responsable->email,
+        ]);
+    }
+
+    protected function prepararDatosInformeTecnico(FichaSoporte $ficha, Responsable $responsable): array
+    {
+        $activo = $ficha->activo;
+        $items = [];
+
+        if ($activo) {
+            $items[] = [
+                'nombre'   => $activo->modelo?->categoria?->nombre ?? 'CPU',
+                'marca'    => $activo->modelo?->marca?->nombre ?? 'N/A',
+                'modelo'   => $activo->modelo?->nombre ?? 'N/A',
+                'serial'   => $activo->serial ?? 'N/A',
+                'cantidad' => 1,
+            ];
+        }
+
+        $tecnico = $ficha->tecnico;
+        $nombreTecnico = $tecnico?->trabajador
+            ? trim($tecnico->trabajador->nombre . ' ' . $tecnico->trabajador->apellido)
+            : ($tecnico?->usuario ?? $ficha->tecnico_nombre ?? 'No asignado');
+
+        return [
+            'fecha'                     => $ficha->fecha_salida?->format('d/m/Y') ?? now()->format('d/m/Y'),
+            'institucion'               => $activo?->institucion?->nombre ?? 'No especificada',
+            'departamento'              => $activo?->departamento?->nombre ?? '',
+            'cantidad'                  => 1,
+            'items'                     => $items,
+            'trabajo_realizado'         => $ficha->trabajo_realizado ?? 'Mantenimiento realizado.',
+            'responsable_entrega'       => strtoupper($nombreTecnico),
+            'responsable_entrega_cargo' => 'TÉCNICO DE INFORMÁTICA',
+            'responsable_recibe'        => strtoupper($responsable->nombre ?? 'No especificado'),
+            'responsable_recibe_cargo'  => strtoupper($responsable->cargo ?? ''),
+        ];
     }
 
     protected function notificarResponsable(FichaSoporte $ficha, NotificacionService $service): void

@@ -62,12 +62,10 @@ class SolicitudController extends Controller
             'parroquia'
         ]);
 
-        // Si NO tiene permiso de aprobar, solo ve las suyas
         if (!$user->hasPermission('aprobar-solicitudes')) {
             $query->where('usuario_id', $user->id);
         }
 
-        // ✅ Aplicar todos los filtros con el scope
         $query->conFiltros($request->all());
 
         $perPage = $request->input('per_page', 10);
@@ -81,12 +79,10 @@ class SolicitudController extends Controller
             $solicitudes = new \Illuminate\Pagination\LengthAwarePaginator([], 0, $perPage);
         }
 
-        // Respuesta JSON (AJAX del frontend)
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json($solicitudes);
         }
 
-        // Datos para la vista Blade
         $activos = Activo::with(['modelo.marca', 'estatus'])->get();
         $componentes = Componente::where('estado', 'en_bodega')->get();
         $instituciones = Institucion::where('activo', true)->orderBy('nombre')->get();
@@ -103,9 +99,6 @@ class SolicitudController extends Controller
         ));
     }
 
-    // ============================================================
-    // NO LEÍDAS POR ADMIN
-    // ============================================================
     public function noLeidasAdmin(Request $request)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
@@ -135,9 +128,6 @@ class SolicitudController extends Controller
         ]);
     }
 
-    // ============================================================
-    // MARCAR COMO LEÍDA
-    // ============================================================
     public function marcarLeida($id)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
@@ -154,9 +144,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // PARA PRÉSTAMO
-    // ============================================================
     public function paraPrestamo(Request $request)
     {
         $user = auth()->user();
@@ -185,9 +172,6 @@ class SolicitudController extends Controller
         return response()->json($solicitudes);
     }
 
-    // ============================================================
-    // GET DETALLES
-    // ============================================================
     public function getDetalles($id)
     {
         $user = auth()->user();
@@ -270,10 +254,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // STORE - CREAR SOLICITUD
-    // ✅ Usa Job EnviarNotificacionSolicitudCreada
-    // ============================================================
     public function store(Request $request)
     {
         try {
@@ -356,7 +336,6 @@ class SolicitudController extends Controller
                 return $nuevaSolicitud;
             });
 
-            // ✅ Despachar Job (se ejecutará en background)
             EnviarNotificacionSolicitudCreada::dispatch($solicitud->id, 'creada')
                 ->onQueue('notifications');
 
@@ -364,7 +343,6 @@ class SolicitudController extends Controller
                 'solicitud_id' => $solicitud->id,
             ]);
 
-            // Notificar al correo origen si aplica (síncrono, caso especial)
             if ($request->filled('correo_origen')) {
                 try {
                     $solicitud->load(['usuario.trabajador', 'responsable', 'departamento', 'institucion', 'detalles']);
@@ -401,9 +379,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // UPDATE
-    // ============================================================
     public function update(Request $request, $id)
     {
         try {
@@ -488,11 +463,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // APPROVE - APROBAR CON ACTA
-    // ✅ Despacha Job con evento 'aprobada'
-    // ✅ Notifica al solicitante SOLO si NO es admin
-    // ============================================================
     public function approve(Request $request, $id)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
@@ -501,7 +471,12 @@ class SolicitudController extends Controller
 
         try {
             $solicitud = Solicitud::with([
-                'detalles', 'responsable', 'usuario.trabajador', 'institucion', 'departamento'
+                'detalles.activo.modelo.marca',
+                'detalles.activo.modelo.categoria',
+                'responsable',
+                'usuario.trabajador',
+                'institucion',
+                'departamento'
             ])->findOrFail($id);
 
             if ($solicitud->estado_solicitud !== 'pendiente') {
@@ -531,7 +506,6 @@ class SolicitudController extends Controller
 
             $solicitud->refresh();
 
-            // ✅ DESPACHAR JOB con evento 'aprobada' para notificar al responsable
             EnviarNotificacionSolicitudCreada::dispatch($solicitud->id, 'aprobada')
                 ->onQueue('notifications');
 
@@ -539,7 +513,6 @@ class SolicitudController extends Controller
                 'solicitud_id' => $solicitud->id,
             ]);
 
-            // Generar y enviar Acta de Retiro (envía su propio correo con PDF adjunto)
             try {
                 $this->generarYEnviarActaRetiro($solicitud);
             } catch (\Throwable $e) {
@@ -549,8 +522,6 @@ class SolicitudController extends Controller
                 ]);
             }
 
-            // ✅ Notificar al solicitante interno (campanita + correo)
-            //    EXCLUYE al admin/super_admin
             try {
                 $solicitante = $solicitud->usuario;
 
@@ -604,11 +575,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // REJECT - RECHAZAR
-    // ✅ Despacha Job con evento 'rechazada'
-    // ✅ Notifica al solicitante SOLO si NO es admin
-    // ============================================================
     public function reject(Request $request, $id)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
@@ -643,7 +609,6 @@ class SolicitudController extends Controller
 
             $solicitud->refresh();
 
-            // ✅ DESPACHAR JOB con evento 'rechazada' para notificar al responsable
             EnviarNotificacionSolicitudCreada::dispatch($solicitud->id, 'rechazada')
                 ->onQueue('notifications');
 
@@ -651,8 +616,6 @@ class SolicitudController extends Controller
                 'solicitud_id' => $solicitud->id,
             ]);
 
-            // ✅ Notificar al solicitante interno (campanita + correo)
-            //    EXCLUYE al admin/super_admin
             try {
                 $solicitante = $solicitud->usuario;
 
@@ -706,10 +669,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // CANCEL
-    // ✅ Despacha Job con evento 'cancelada'
-    // ============================================================
     public function cancel($id)
     {
         try {
@@ -728,7 +687,6 @@ class SolicitudController extends Controller
             $solicitud->update(['estado_solicitud' => 'cancelada']);
             $solicitud->refresh();
 
-            // ✅ DESPACHAR JOB con evento 'cancelada' para notificar al responsable
             if ($estadoAnterior === 'aprobada') {
                 EnviarNotificacionSolicitudCreada::dispatch($solicitud->id, 'cancelada')
                     ->onQueue('notifications');
@@ -745,9 +703,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // DESTROY
-    // ============================================================
     public function destroy($id)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
@@ -781,47 +736,47 @@ class SolicitudController extends Controller
     }
 
     public function correosIndex(Request $request)
-{
-    if (!auth()->user()->hasPermission('ver-solicitudes')) {
-        return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+    {
+        if (!auth()->user()->hasPermission('ver-solicitudes')) {
+            return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+        }
+
+        $query = CorreoRecibido::deTipoSolicitud()
+            ->with(['solicitud', 'usuario'])
+            ->orderBy('received_at', 'desc');
+
+        if ($request->filled('buscar')) {
+            $buscar = $request->buscar;
+            $query->where(function ($q) use ($buscar) {
+                $q->where('from_email', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('from_name', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('subject', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('body_text', 'ILIKE', "%{$buscar}%");
+            });
+        }
+
+        if ($request->filled('filtro')) {
+            if ($request->filtro === 'no_leidos') $query->where('leido', false);
+            elseif ($request->filtro === 'no_procesados') $query->where('procesado', false);
+            elseif ($request->filtro === 'procesados') $query->where('procesado', true);
+        }
+
+        $perPage = (int) $request->input('per_page', 10);
+        $correos = $query->paginate($perPage)->appends($request->query());
+
+        return response()->json([
+            'success'          => true,
+            'data'             => $correos->items(),
+            'total'            => $correos->total(),
+            'current_page'     => $correos->currentPage(),
+            'last_page'        => $correos->lastPage(),
+            'per_page'         => $correos->perPage(),
+            'from'             => $correos->firstItem(),
+            'to'               => $correos->lastItem(),
+            'no_leidos'        => CorreoRecibido::deTipoSolicitud()->where('leido', false)->count(),
+            'no_procesados'    => CorreoRecibido::deTipoSolicitud()->where('procesado', false)->count(),
+        ]);
     }
-
-    $query = CorreoRecibido::deTipoSolicitud()
-        ->with(['solicitud', 'usuario'])
-        ->orderBy('received_at', 'desc');
-
-    if ($request->filled('buscar')) {
-        $buscar = $request->buscar;
-        $query->where(function ($q) use ($buscar) {
-            $q->where('from_email', 'ILIKE', "%{$buscar}%")
-              ->orWhere('from_name', 'ILIKE', "%{$buscar}%")
-              ->orWhere('subject', 'ILIKE', "%{$buscar}%")
-              ->orWhere('body_text', 'ILIKE', "%{$buscar}%");
-        });
-    }
-
-    if ($request->filled('filtro')) {
-        if ($request->filtro === 'no_leidos') $query->where('leido', false);
-        elseif ($request->filtro === 'no_procesados') $query->where('procesado', false);
-        elseif ($request->filtro === 'procesados') $query->where('procesado', true);
-    }
-
-    $perPage = (int) $request->input('per_page', 10);
-    $correos = $query->paginate($perPage)->appends($request->query());
-
-    return response()->json([
-        'success'          => true,
-        'data'             => $correos->items(),
-        'total'            => $correos->total(),
-        'current_page'     => $correos->currentPage(),
-        'last_page'        => $correos->lastPage(),
-        'per_page'         => $correos->perPage(),
-        'from'             => $correos->firstItem(),
-        'to'               => $correos->lastItem(),
-        'no_leidos'        => CorreoRecibido::deTipoSolicitud()->where('leido', false)->count(),
-        'no_procesados'    => CorreoRecibido::deTipoSolicitud()->where('procesado', false)->count(),
-    ]);
-}
 
     public function correoShow($id)
     {
@@ -879,9 +834,6 @@ class SolicitudController extends Controller
         ]);
     }
 
-    // ============================================================
-    // CONVERTIR CORREO EN FICHA (Wizard)
-    // ============================================================
     public function correoConvertir(Request $request, $id)
     {
         if (!auth()->user()->hasPermission('crear-solicitud')) {
@@ -960,7 +912,6 @@ class SolicitudController extends Controller
 
             DB::commit();
 
-            // ✅ Despachar Job con evento 'creada'
             EnviarNotificacionSolicitudCreada::dispatch($solicitud->id, 'creada')
                 ->onQueue('notifications');
 
@@ -993,9 +944,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // NOTIFICAR AL RESPONSABLE - CAMBIO DE ESTADO (SÍNCRONO - FALLBACK)
-    // ============================================================
     protected function notificarResponsableSolicitudEstado(Solicitud $solicitud, string $estado, ?string $motivo = null): void
     {
         try {
@@ -1011,7 +959,6 @@ class SolicitudController extends Controller
 
             $solicitud->loadMissing(['institucion', 'departamento', 'usuario.trabajador', 'detalles']);
 
-            // 🔴 RECHAZADA → Mailable HTML
             if ($estado === 'rechazada') {
                 try {
                     Mail::to($responsable->email)->send(
@@ -1104,9 +1051,6 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // NOTIFICAR AL CORREO ORIGEN
-    // ============================================================
     protected function notificarResponsableCorreoSolicitud(Solicitud $solicitud, string $correoOrigen): void
     {
         try {
@@ -1162,13 +1106,15 @@ class SolicitudController extends Controller
         }
     }
 
-    // ============================================================
-    // GENERAR Y ENVIAR ACTA DE RETIRO
-    // ============================================================
     protected function generarYEnviarActaRetiro(Solicitud $solicitud): void
     {
         $solicitud->load([
-            'responsable', 'departamento', 'institucion', 'detalles', 'usuario.trabajador'
+            'responsable',
+            'departamento',
+            'institucion',
+            'detalles.activo.modelo.marca',
+            'detalles.activo.modelo.categoria',
+            'usuario.trabajador'
         ]);
 
         $dataActa = $this->prepararDatosActaRetiro($solicitud);
@@ -1179,20 +1125,26 @@ class SolicitudController extends Controller
         ]);
         $pdf->setPaper('letter', 'portrait');
 
-        $this->enviarActaRetiroPorCorreo($solicitud, $pdf);
+        $this->enviarActaRetiroPorCorreo($solicitud, $pdf->output(), $dataActa);
     }
 
     protected function prepararDatosActaRetiro(Solicitud $solicitud): array
     {
         $items = [];
+        $primerActivo = null;
+
         foreach ($solicitud->detalles as $detalle) {
             $items[] = [
-                'tipo_item' => $detalle->tipo_item ?? 'Item',
+                'tipo_item'   => $detalle->tipo_item ?? 'Item',
                 'descripcion' => $detalle->descripcion_personalizada
                     ?? $detalle->descripcion_item
                     ?? 'Item sin descripción',
-                'cantidad' => $detalle->cantidad_solicitada ?? 1,
+                'cantidad'    => $detalle->cantidad_solicitada ?? 1,
             ];
+
+            if (!$primerActivo && $detalle->tipo_item === 'activo' && $detalle->activo) {
+                $primerActivo = $detalle->activo;
+            }
         }
 
         $encargado = $this->obtenerEncargadoInformatica();
@@ -1206,18 +1158,51 @@ class SolicitudController extends Controller
 
         $responsable = $solicitud->responsable;
 
+        $equipoNombre = 'No especificado';
+        $marca        = 'N/A';
+        $modelo       = 'N/A';
+        $serial       = 'N/A';
+
+        if ($primerActivo) {
+            $equipoNombre = $primerActivo->modelo?->categoria?->nombre
+                ?? $primerActivo->modelo?->nombre
+                ?? 'Equipo';
+            $marca  = $primerActivo->modelo?->marca?->nombre ?? 'N/A';
+            $modelo = $primerActivo->modelo?->nombre ?? 'N/A';
+            $serial = $primerActivo->serial ?? 'N/A';
+        }
+
+        $accesorios = [];
+        foreach ($solicitud->detalles as $detalle) {
+            if ($detalle->tipo_item === 'componente') {
+                $accesorios[] = $detalle->descripcion_personalizada ?? 'Componente';
+            }
+        }
+        $textoAccesorios = empty($accesorios)
+            ? 'Sin accesorios adicionales'
+            : implode(', ', $accesorios);
+
         return [
-            'numero_acta' => 'ACTA-RETIRO-' . date('Ym') . '-' . str_pad($solicitud->id, 4, '0', STR_PAD_LEFT),
-            'codigo_solicitud' => 'SOL-' . str_pad($solicitud->id, 6, '0', STR_PAD_LEFT),
-            'fecha' => now()->format('d/m/Y'),
-            'institucion' => $entidad,
-            'responsable_nombre' => $responsable->nombre ?? 'No especificado',
-            'responsable_cargo' => $responsable->cargo ?? 'Responsable',
+            'numero_acta'           => 'ACTA-RETIRO-' . date('Ym') . '-' . str_pad($solicitud->id, 4, '0', STR_PAD_LEFT),
+            'codigo_solicitud'      => 'SOL-' . str_pad($solicitud->id, 6, '0', STR_PAD_LEFT),
+            'fecha'                 => now()->format('d/m/Y'),
+            'fecha_solicitud'       => $solicitud->fecha_solicitud
+                ? \Carbon\Carbon::parse($solicitud->fecha_solicitud)->format('d/m/Y')
+                : 'N/A',
+            'institucion'           => $entidad,
+            'responsable_nombre'    => $responsable->nombre ?? 'No especificado',
+            'responsable_cargo'     => $responsable->cargo ?? 'Responsable',
             'responsable_documento' => $responsable->documento ?? 'N/A',
-            'responsable_telefono' => $responsable->telefono ?? 'N/A',
-            'encargado_nombre' => $encargado['nombre'],
-            'encargado_cargo' => $encargado['cargo'],
-            'items' => $items,
+            'responsable_telefono'  => $responsable->telefono ?? 'N/A',
+            'encargado_nombre'      => $encargado['nombre'],
+            'encargado_cargo'       => $encargado['cargo'],
+            'equipo_nombre'         => $equipoNombre,
+            'marca'                 => $marca,
+            'modelo'                => $modelo,
+            'serial'                => $serial,
+            'accesorios'            => $textoAccesorios,
+            'observaciones'         => $solicitud->observaciones ?? '',
+            'items'                 => $items,
         ];
     }
 
@@ -1248,7 +1233,7 @@ class SolicitudController extends Controller
         ];
     }
 
-    protected function enviarActaRetiroPorCorreo(Solicitud $solicitud, $pdf): void
+    protected function enviarActaRetiroPorCorreo(Solicitud $solicitud, string $pdfContent, array $dataActa = []): void
     {
         $responsable = $solicitud->responsable;
 
@@ -1271,7 +1256,9 @@ class SolicitudController extends Controller
         $mensaje .= "Preséntese con su cédula y el acta firmada.\n\nGracias.";
 
         try {
-            Mail::to($responsable->email)->send(new ActaRetiroMail($solicitud, $pdf, $mensaje));
+            Mail::to($responsable->email)->send(
+                new ActaRetiroMail($solicitud, $pdfContent, $mensaje, $dataActa)
+            );
             Log::info("✅ Acta de retiro enviada", [
                 'solicitud_id' => $solicitud->id,
                 'email' => $responsable->email,

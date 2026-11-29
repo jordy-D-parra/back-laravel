@@ -3,7 +3,9 @@
 // app/Http/Controllers/Admin/FichaSoporteController.php
 
 namespace App\Http\Controllers\Admin;
-
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\InformeTecnicoMail;
 use App\Http\Controllers\Controller;
 use App\Jobs\EnviarNotificacionFichaSoporte;
 use App\Models\FichaSoporte;
@@ -1185,4 +1187,93 @@ class FichaSoporteController extends Controller
             'disponibles' => $limiteSemanal - $fichasActivasSemana,
         ];
     }
+
+    protected function generarYEnviarInformeTecnico(FichaSoporte $ficha): void
+{
+    $ficha->load([
+        'activo.modelo.marca',
+        'activo.modelo.categoria',
+        'activo.institucion',
+        'activo.departamento',
+        'activo.responsable',
+        'tecnico.trabajador',
+        'detalles.componente',
+    ]);
+
+    $dataInforme = $this->prepararDatosInformeTecnico($ficha);
+
+    $pdf = Pdf::loadView('admin.actas.entrega-pdf', [
+        'data' => $dataInforme,
+        'ficha' => $ficha,
+    ]);
+    $pdf->setPaper('letter', 'portrait');
+
+    $this->enviarInformeTecnicoPorCorreo($ficha, $pdf, $dataInforme);
+}
+
+protected function prepararDatosInformeTecnico(FichaSoporte $ficha): array
+{
+    $activo = $ficha->activo;
+    $items = [];
+
+    if ($activo) {
+        $items[] = [
+            'nombre'   => $activo->modelo?->categoria?->nombre ?? 'CPU',
+            'marca'    => $activo->modelo?->marca?->nombre ?? 'N/A',
+            'modelo'   => $activo->modelo?->nombre ?? 'N/A',
+            'serial'   => $activo->serial ?? 'N/A',
+            'cantidad' => 1,
+        ];
+    }
+
+    $tecnico = $ficha->tecnico;
+    $nombreTecnico = $tecnico?->trabajador
+        ? trim($tecnico->trabajador->nombre . ' ' . $tecnico->trabajador->apellido)
+        : ($tecnico?->usuario ?? $ficha->tecnico_nombre ?? 'No asignado');
+
+    $responsable = $activo?->responsable;
+
+    return [
+        'fecha'                     => $ficha->fecha_salida?->format('d/m/Y') ?? now()->format('d/m/Y'),
+        'institucion'               => $activo?->institucion?->nombre ?? 'No especificada',
+        'departamento'              => $activo?->departamento?->nombre ?? '',
+        'cantidad'                  => 1,
+        'items'                     => $items,
+        'trabajo_realizado'         => $ficha->trabajo_realizado ?? 'Mantenimiento realizado.',
+        'responsable_entrega'       => strtoupper($nombreTecnico),
+        'responsable_entrega_cargo' => 'TÉCNICO DE INFORMÁTICA',
+        'responsable_recibe'        => strtoupper($responsable?->nombre ?? 'No especificado'),
+        'responsable_recibe_cargo'  => strtoupper($responsable?->cargo ?? ''),
+    ];
+}
+
+protected function enviarInformeTecnicoPorCorreo(FichaSoporte $ficha, $pdf, array $dataInforme = []): void
+{
+    $activo = $ficha->activo;
+    $responsable = $activo?->responsable;
+
+    if (!$responsable || !$responsable->email) {
+        Log::warning("No se pudo enviar informe técnico: sin email", ['ficha_id' => $ficha->id]);
+        return;
+    }
+
+    $mensaje = "Le informamos que la ficha de soporte #{$ficha->id} ha sido FINALIZADA.\n\n";
+    $mensaje .= "Adjunto encontrará el Informe Técnico y Acta de Entrega correspondiente.\n\n";
+    $mensaje .= "Equipo: " . ($activo->serial ?? 'N/A') . "\n";
+    $mensaje .= "Fecha de salida: " . ($ficha->fecha_salida?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i')) . "\n\n";
+    $mensaje .= "Gracias.";
+
+    try {
+        Mail::to($responsable->email)->send(
+            new InformeTecnicoMail($ficha, $pdf, $mensaje, $dataInforme)
+        );
+        Log::info("✅ Informe técnico enviado", [
+            'ficha_id' => $ficha->id,
+            'email'    => $responsable->email,
+        ]);
+    } catch (\Throwable $e) {
+        Log::error("❌ Error al enviar informe técnico: " . $e->getMessage(), ['ficha_id' => $ficha->id]);
+        throw $e;
+    }
+}
 }
