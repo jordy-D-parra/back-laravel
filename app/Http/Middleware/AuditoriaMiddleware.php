@@ -5,12 +5,38 @@ namespace App\Http\Middleware;
 use App\Services\AuditoriaService;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuditoriaMiddleware
 {
+    /**
+     * Tablas que YA son auditadas por un trigger de PostgreSQL.
+     * Si la ruta apunta a una de estas, el middleware NO inserta en auditoria
+     * (el trigger se encarga). Evita doble registro.
+     */
+    protected array $tablasConTrigger = [
+        'activos',
+        'componentes',
+        'correos_recibidos',
+        'detalle_solicitudes',
+        'fichas_soporte',
+        'fichas_soporte_detalle',
+        'notificaciones',
+        'permiso_rol',
+        'permisos',
+        'prestamo_detalles',
+        'prestamo_extensiones',
+        'prestamos',
+        'responsables',
+        'roles',
+        'solicitudes',
+        'trabajadores',
+        'usuarios',
+    ];
+
     protected AuditoriaService $auditoriaService;
 
     public function __construct(AuditoriaService $auditoriaService)
@@ -20,35 +46,89 @@ class AuditoriaMiddleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        // Solo registrar acciones que modifican datos
+        // ============================================================
+        // 1. SIEMPRE setear variables de sesión para los triggers
+        //    (esto debe ocurrir ANTES de $next($request))
+        // ============================================================
+        $this->setearVariablesDeSesion($request);
+
+        // ============================================================
+        // 2. Solo auditar manualmente acciones que modifican datos
+        // ============================================================
         if (!in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'])) {
             return $next($request);
         }
 
-        // No auditar rutas de login/logout
+        // No auditar login/logout aquí (ya se hace en LoginController con AuditoriaService)
         if ($request->routeIs('login') || $request->routeIs('logout')) {
             return $next($request);
         }
 
-        // Determinar el módulo
+        // ============================================================
+        // 3. Determinar si la tabla ya tiene trigger
+        //    Si la tiene → no insertamos nada, el trigger se encarga
+        // ============================================================
+        $tabla = $this->determinarTabla($request);
+
+        if ($tabla && in_array($tabla, $this->tablasConTrigger, true)) {
+            // La auditoría la hará el trigger de PostgreSQL.
+            return $next($request);
+        }
+
+        // ============================================================
+        // 4. Tablas SIN trigger → auditar manualmente (lógica vieja)
+        // ============================================================
+        return $this->auditarManualmente($request, $next);
+    }
+
+    /**
+     * Setea variables de sesión en PostgreSQL para que los triggers
+     * sepan quién está operando y desde dónde.
+     */
+   protected function setearVariablesDeSesion(Request $request): void
+{
+    if (!Auth::check()) {
+        return;
+    }
+
+    try {
+        $user = Auth::user();
+
+        $nombre = $user->usuario ?? ('Usuario #' . $user->id);
+        if ($user->trabajador) {
+            $nombre = trim($user->trabajador->nombre . ' ' . $user->trabajador->apellido);
+        }
+
+        DB::select("SELECT set_config('app.usuario_id', ?, false)",     [(string) $user->id]);
+        DB::select("SELECT set_config('app.usuario_nombre', ?, false)", [(string) $nombre]);
+        DB::select("SELECT set_config('app.ip_address', ?, false)",     [(string) ($request->ip() ?? '')]);
+        DB::select("SELECT set_config('app.user_agent', ?, false)",     [(string) substr($request->userAgent() ?? '', 0, 500)]);
+    } catch (\Throwable $e) {
+        Log::warning('Auditoría: no se pudieron setear variables de sesión - ' . $e->getMessage());
+    }
+}
+
+    /**
+     * Lógica de auditoría manual SOLO para tablas que NO tienen trigger.
+     */
+    protected function auditarManualmente(Request $request, Closure $next): Response
+    {
         $modulo = $this->determinarModulo($request);
         if (!$modulo) {
             Log::warning('Auditoría: No se pudo determinar el módulo para la ruta ' . $request->path());
             return $next($request);
         }
 
-        // Obtener ID de la ruta
         $registroId = $this->obtenerIdDeRuta($request);
 
-        // Obtener datos originales para ediciones
         $datosOriginales = null;
         if (in_array($request->method(), ['PUT', 'PATCH']) && $registroId) {
             $tabla = $this->determinarTabla($request);
             if ($tabla) {
                 try {
-                    $datosOriginales = DB::table($tabla)->where('id', $registroId)->first();
-                    if ($datosOriginales) {
-                        $datosOriginales = (array) $datosOriginales;
+                    $row = DB::table($tabla)->where('id', $registroId)->first();
+                    if ($row) {
+                        $datosOriginales = (array) $row;
                         unset($datosOriginales['password'], $datosOriginales['remember_token']);
                     }
                 } catch (\Exception $e) {
@@ -57,10 +137,8 @@ class AuditoriaMiddleware
             }
         }
 
-        // Procesar la solicitud
         $response = $next($request);
 
-        // Registrar la acción
         $this->registrarAccion($request, $response, $modulo, $registroId, $datosOriginales);
 
         return $response;
@@ -121,6 +199,10 @@ class AuditoriaMiddleware
             'admin/solicitudes' => 'solicitudes',
             'admin/soporte' => 'fichas_soporte',
             'admin/notificaciones' => 'notificaciones',
+            // Las rutas que NO tienen trigger (el middleware las auditará):
+            'admin/actas' => 'actas',
+            'admin/entidades' => 'entidades',
+            'admin/calendario' => 'calendario',
         ];
 
         foreach ($map as $routePattern => $tabla) {
@@ -162,14 +244,12 @@ class AuditoriaMiddleware
 
         if (!$accion) return;
 
-        // Solo registrar si la respuesta fue exitosa
         if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 400) {
             return;
         }
 
         $datosNuevos = $request->except(['_token', '_method', 'password', 'password_confirmation']);
 
-        // Para creación, intentar obtener el ID del registro creado
         if ($accion === 'crear' && !$registroId) {
             $content = $response->getContent();
             $data = json_decode($content, true);
@@ -185,7 +265,6 @@ class AuditoriaMiddleware
 
         $tabla = $this->determinarTabla($request);
 
-        // Generar descripción
         if ($accion === 'editar' && $datosOriginales && $registroId) {
             $cambios = [];
             foreach ($datosNuevos as $key => $value) {
