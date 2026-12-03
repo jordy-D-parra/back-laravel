@@ -12,11 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuditoriaMiddleware
 {
-    /**
-     * Tablas que YA son auditadas por un trigger de PostgreSQL.
-     * Si la ruta apunta a una de estas, el middleware NO inserta en auditoria
-     * (el trigger se encarga). Evita doble registro.
-     */
+   
     protected array $tablasConTrigger = [
         'activos',
         'componentes',
@@ -48,7 +44,6 @@ class AuditoriaMiddleware
     {
         // ============================================================
         // 1. SIEMPRE setear variables de sesión para los triggers
-        //    (esto debe ocurrir ANTES de $next($request))
         // ============================================================
         $this->setearVariablesDeSesion($request);
 
