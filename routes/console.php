@@ -28,6 +28,11 @@ Schedule::job(new NotificarPrestamosVencidos)
     ->withoutOverlapping()
     ->onOneServer();
 
+
+Schedule::command('db:respaldar --dias=3')
+    ->dailyAt('02:00')
+    ->withoutOverlapping()
+    ->onOneServer();
 // ============================================================
 // COMANDOS ARTISAN
 // ============================================================
