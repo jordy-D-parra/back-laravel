@@ -89,6 +89,8 @@ class FichaSoporteController extends Controller
         ));
     }
 
+    
+
     public function getTecnicosAsignados()
     {
         try {
