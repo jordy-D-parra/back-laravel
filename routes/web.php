@@ -389,46 +389,56 @@ Route::middleware(["auth", "prevent-back-history"])->group(function () {
             Route::post("/{solicitud}/leer", [SolicitudController::class, "marcarLeida"])->middleware("permission:aprobar-solicitudes")->where("solicitud", "[0-9]+")->name("leer");
         });
 
-        // ============================================================
-        // SOPORTE TECNICO
-        // ============================================================
-        Route::prefix("soporte")->name("soporte.")->group(function () {
-            Route::prefix("correos")->name("correos.")->middleware("permission:ver-fichas-soporte")->group(function () {
-                Route::get("/lista", [FichaSoporteController::class, "correosIndex"])->name("index");
-                Route::get("/contador", [FichaSoporteController::class, "correosContador"])->name("contador");
-                Route::post("/revisar", [FichaSoporteController::class, "correosRevisar"])->name("revisar");
-                Route::get("/{id}", [FichaSoporteController::class, "correoShow"])->where("id", "[0-9]+")->name("show");
-                Route::post("/{id}/convertir", [FichaSoporteController::class, "correoConvertir"])->middleware("permission:crear-ficha-soporte")->where("id", "[0-9]+")->name("convertir");
-            });
+       // ============================================================
+// SOPORTE TECNICO
+// ============================================================
+Route::prefix("soporte")->name("soporte.")->group(function () {
 
-            Route::middleware("permission:ver-fichas-soporte")->group(function () {
-                Route::get("/", [FichaSoporteController::class, "index"])->name("index");
-                Route::get("/{id}", [FichaSoporteController::class, "show"])->where("id", "[0-9]+")->name("show");
-                Route::get("/{id}/componentes", [FichaSoporteController::class, "getComponentesDetalle"])->where("id", "[0-9]+")->name("componentes");
-            });
+    Route::prefix("correos")->name("correos.")->middleware("permission:ver-fichas-soporte")->group(function () {
+        Route::get("/lista", [FichaSoporteController::class, "correosIndex"])->name("index");
+        Route::get("/contador", [FichaSoporteController::class, "correosContador"])->name("contador");
+        Route::post("/revisar", [FichaSoporteController::class, "correosRevisar"])->name("revisar");
+        Route::get("/{id}", [FichaSoporteController::class, "correoShow"])->where("id", "[0-9]+")->name("show");
+        Route::post("/{id}/convertir", [FichaSoporteController::class, "correoConvertir"])
+            ->middleware("permission:crear-ficha-soporte")
+            ->where("id", "[0-9]+")
+            ->name("convertir");
+    });
 
-            // 🆕 NUEVA: crear ficha desde cambio de estatus de un activo (Inventario)
-            Route::post("/desde-activo", [FichaSoporteController::class, "storeDesdeActivo"])
-                ->middleware("permission:crear-ficha-soporte")
-                ->name("desde-activo");
+    Route::middleware("permission:ver-fichas-soporte")->group(function () {
+        Route::get("/", [FichaSoporteController::class, "index"])->name("index");
 
-            Route::post("/", [FichaSoporteController::class, "store"])->middleware("permission:crear-ficha-soporte")->name("store");
-            Route::post("/equipo-externo", [FichaSoporteController::class, "storeEquipoExterno"])->middleware("permission:crear-ficha-soporte")->name("equipo-externo");
-            Route::put("/{id}", [FichaSoporteController::class, "update"])->middleware("permission:editar-ficha-soporte")->where("id", "[0-9]+")->name("update");
-            Route::delete("/{id}", [FichaSoporteController::class, "destroy"])->middleware("permission:eliminar-ficha-soporte")->where("id", "[0-9]+")->name("destroy");
-            Route::post("/{id}/close", [FichaSoporteController::class, "close"])->middleware("permission:cerrar-ficha-soporte")->where("id", "[0-9]+")->name("close");
+        // ✅ NUEVA RUTA: técnicos asignados (debe ir ANTES de /{id})
+        Route::get("/tecnicos-asignados", [FichaSoporteController::class, "gettecnicosAsignados"])
+            ->name("tecnicos-asignados");
 
-            Route::post("/{id}/aceptar", [FichaSoporteController::class, "aceptar"])
-                ->middleware("permission:editar-ficha-soporte")
-                ->where("id", "[0-9]+")
-                ->name("aceptar");
+        Route::get("/{id}", [FichaSoporteController::class, "show"])->where("id", "[0-9]+")->name("show");
+        Route::get("/{id}/componentes", [FichaSoporteController::class, "getComponentesDetalle"])
+            ->where("id", "[0-9]+")
+            ->name("componentes");
+    });
 
-            Route::post("/{id}/rechazar", [FichaSoporteController::class, "rechazar"])
-                ->middleware("permission:editar-ficha-soporte")
-                ->where("id", "[0-9]+")
-                ->name("rechazar");
-        });
+    // 🆕 NUEVA: crear ficha desde cambio de estatus de un activo (Inventario)
+    Route::post("/desde-activo", [FichaSoporteController::class, "storeDesdeActivo"])
+        ->middleware("permission:crear-ficha-soporte")
+        ->name("desde-activo");
 
+    Route::post("/", [FichaSoporteController::class, "store"])->middleware("permission:crear-ficha-soporte")->name("store");
+    Route::post("/equipo-externo", [FichaSoporteController::class, "storeEquipoExterno"])->middleware("permission:crear-ficha-soporte")->name("equipo-externo");
+    Route::put("/{id}", [FichaSoporteController::class, "update"])->middleware("permission:editar-ficha-soporte")->where("id", "[0-9]+")->name("update");
+    Route::delete("/{id}", [FichaSoporteController::class, "destroy"])->middleware("permission:eliminar-ficha-soporte")->where("id", "[0-9]+")->name("destroy");
+    Route::post("/{id}/close", [FichaSoporteController::class, "close"])->middleware("permission:cerrar-ficha-soporte")->where("id", "[0-9]+")->name("close");
+
+    Route::post("/{id}/aceptar", [FichaSoporteController::class, "aceptar"])
+        ->middleware("permission:editar-ficha-soporte")
+        ->where("id", "[0-9]+")
+        ->name("aceptar");
+
+    Route::post("/{id}/rechazar", [FichaSoporteController::class, "rechazar"])
+        ->middleware("permission:editar-ficha-soporte")
+        ->where("id", "[0-9]+")
+        ->name("rechazar");
+});
         // ============================================================
         // ACTAS
         // ============================================================
