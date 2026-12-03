@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Trabajador;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TrabajadorSeeder extends Seeder
 {
@@ -267,17 +268,27 @@ class TrabajadorSeeder extends Seeder
 
         $creados = 0;
         $existentes = 0;
+        $errores = 0;
 
         foreach ($trabajadores as $data) {
-            $trabajador = Trabajador::firstOrCreate(
-                ['cedula' => $data['cedula']],
-                $data
-            );
+            try {
+                // Normalizar: trim + quitar prefijos tipo "V-" por si acaso
+                $cedula = preg_replace('/^[VvEe]-?/', '', trim((string) $data['cedula']));
+                $cedula = preg_replace('/\D/', '', $cedula); // solo dígitos
 
-            if ($trabajador->wasRecentlyCreated) {
-                $creados++;
-            } else {
-                $existentes++;
+                $trabajador = Trabajador::firstOrCreate(
+                    ['cedula' => $cedula],
+                    array_merge($data, ['cedula' => $cedula])
+                );
+
+                if ($trabajador->wasRecentlyCreated) {
+                    $creados++;
+                } else {
+                    $existentes++;
+                }
+            } catch (\Throwable $e) {
+                $errores++;
+                $this->command->warn("   ⚠️  Error con cédula {$data['cedula']}: " . $e->getMessage());
             }
         }
 
@@ -290,12 +301,15 @@ class TrabajadorSeeder extends Seeder
         $this->command->info('========================================');
         $this->command->info("   • Nuevos trabajadores creados: {$creados}");
         $this->command->info("   • Ya existentes (omitidos): {$existentes}");
+        if ($errores > 0) {
+            $this->command->warn("   • Errores: {$errores}");
+        }
         $this->command->info('   • Total en sistema: ' . Trabajador::count());
         $this->command->newLine();
 
         // Mostrar tabla de trabajadores
         $this->command->table(
-            ['Cédula', 'Nombre Completo', 'Departamento', 'Cargo'],
+            ['Cédula', 'Nombre Completo', 'Departamento', 'Cargo', 'Email'],
             Trabajador::orderBy('id')
                 ->get()
                 ->map(fn($t) => [
@@ -303,6 +317,7 @@ class TrabajadorSeeder extends Seeder
                     $t->nombre . ' ' . $t->apellido,
                     $t->departamento,
                     $t->cargo,
+                    $t->email ?? '—',
                 ])
                 ->toArray()
         );
@@ -319,6 +334,19 @@ class TrabajadorSeeder extends Seeder
         foreach ($departamentos as $depto) {
             $count = Trabajador::where('departamento', $depto)->count();
             $this->command->line("   • {$depto}: {$count} trabajador(es)");
+        }
+
+        // Verificación opcional: ¿algún email quedó sin ser auditado? (solo si triggers están activos)
+        try {
+            $totalAuditados = DB::table('auditoria')
+                ->where('tabla_afectada', 'trabajadores')
+                ->where('accion', 'crear')
+                ->count();
+
+            $this->command->newLine();
+            $this->command->info("🔍 Registros de auditoría para trabajadores: {$totalAuditados}");
+        } catch (\Throwable $e) {
+            // Si la tabla auditoria no existe o no hay conexión, silencio
         }
     }
 }

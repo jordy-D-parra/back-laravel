@@ -44,7 +44,7 @@ class PrimerRegistroController extends Controller
             'departamento' => ['required', 'string', 'max:100'],
             'cargo' => ['required', 'string', 'max:100'],
             'especialidad' => ['nullable', 'string', 'max:255'],
-            'telefono' => ['nullable', 'digits_between:10,15'],
+            'telefono' => ['nullable', 'regex:/^[0-9\-]{10,15}$/'],
             'email' => ['required', 'email', 'max:100', 'unique:trabajadores,email'],
 
             // Datos del usuario
