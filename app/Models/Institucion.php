@@ -25,6 +25,18 @@ class Institucion extends Model
         'activo' => 'boolean'
     ];
 
+    // Incluye el accesor automáticamente en respuestas JSON / arrays
+    protected $appends = [
+        'ubicacion_completa'
+    ];
+
+    // Carga siempre las relaciones de ubicación para que el accesor tenga los datos
+    protected $with = [
+        'estado',
+        'municipio',
+        'parroquia'
+    ];
+
     // Relaciones de geolocalización
     public function estado(): BelongsTo
     {
