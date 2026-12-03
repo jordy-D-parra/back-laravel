@@ -15,23 +15,22 @@ class ParroquiasYaracuySeeder extends Seeder
             $q->where('nombre', 'Yaracuy');
         })->get();
 
-        $parroquias = [
-            'San Felipe' => ['San Felipe', 'Albarico', 'Guama', 'Ricaurte', 'San Javier', 'Cocorote'],
-            'Sucre' => ['Guama', 'Aroa', 'Sabana de Parra'],
-            'Arístides Bastidas' => ['San Pablo', 'Boraure'],
-            'Bolívar' => ['Aroa', 'Farriar'],
-            'Bruzual' => ['Chivacoa', 'Yumare', 'Urachiche'],
-            'Cocorote' => ['Cocorote'],
-            'Independencia' => ['Independencia', 'El Guayabo', 'Salom'],
-            'José Antonio Páez' => ['Sabana de Parra', 'San José de la Montaña'],
-            'La Trinidad' => ['Boraure', 'El Guayabo'],
-            'Manuel Monge' => ['Yumare', 'Santa Rita'],
-            'Nirgua' => ['Nirgua', 'La Hacienda', 'La Represa', 'Salóm'],
-            'Peña' => ['Yaritagua', 'San Andrés', 'Cabudare'],
-            'San Javier' => ['San Javier'],
-            'Urachiche' => ['Urachiche'],
-            'Veroes' => ['Farriar', 'El Guayabo', 'Salóm'],
-        ];
+       $parroquias = [
+    'Arístides Bastidas' => ['Arístides Bastidas'],
+    'Bolívar'            => ['Bolívar'],
+    'Bruzual'            => ['Chivacoa', 'Campo Elías'],
+    'Cocorote'           => ['Cocorote'],
+    'Independencia'      => ['Independencia'],
+    'José Antonio Páez'  => ['José Antonio Páez'],
+    'La Trinidad'        => ['La Trinidad'],
+    'Manuel Monge'       => ['Manuel Monge'],
+    'Nirgua'             => ['Nirgua', 'Salóm', 'Temerla'],
+    'Peña'               => ['Yaritagua', 'San Andrés'],
+    'San Felipe'         => ['San Felipe', 'Albarico', 'San Javier'],
+    'Sucre'              => ['Sucre'],
+    'Urachiche'          => ['Urachiche'],
+    'Veroes'             => ['Farriar', 'El Guayabo'],
+];
 
         $total = 0;
         foreach ($parroquias as $municipioNombre => $lista) {
