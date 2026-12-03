@@ -38,13 +38,13 @@ class PrimerRegistroController extends Controller
 
         $validated = $request->validate([
             // Datos del trabajador
-            'cedula' => ['required', 'string', 'max:20', 'unique:trabajadores,cedula'],
+            'cedula' => ['required', 'digits_between:6,10', 'unique:trabajadores,cedula'],
             'nombre' => ['required', 'string', 'max:100'],
             'apellido' => ['required', 'string', 'max:100'],
             'departamento' => ['required', 'string', 'max:100'],
             'cargo' => ['required', 'string', 'max:100'],
             'especialidad' => ['nullable', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:20'],
+            'telefono' => ['nullable', 'digits_between:10,15'],
             'email' => ['required', 'email', 'max:100', 'unique:trabajadores,email'],
 
             // Datos del usuario

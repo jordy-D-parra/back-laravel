@@ -182,7 +182,7 @@
                             Cédula
                         </label>
                         <input type="text" class="form-control" id="cedula" name="cedula"
-                               value="{{ old('cedula') }}" placeholder="V-12345678" required>
+                               value="{{ old('cedula') }}" placeholder="12345678" required>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="telefono" class="form-label small">
@@ -193,7 +193,7 @@
                             Teléfono
                         </label>
                         <input type="text" class="form-control" id="telefono" name="telefono"
-                               value="{{ old('telefono') }}" placeholder="0412-1234567">
+                               value="{{ old('telefono') }}" placeholder="04121234567">
                     </div>
                 </div>
 

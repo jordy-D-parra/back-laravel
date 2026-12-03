@@ -178,7 +178,7 @@ ADMIN USUARIOS - Estilos unificados y simplificados
 .btn-primary-dark {
     background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%);
     border: none;
-    color: white;
+    color: #fff !important;
     font-weight: 500;
     padding: 0.45rem 1.2rem;
     border-radius: 10px;

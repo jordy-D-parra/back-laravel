@@ -242,7 +242,7 @@
                     </svg>
                     Nuevo Usuario
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style=" color: #fff"></button>
             </div>
             <form id="formUsuario" method="POST" action="/admin/usuarios">
                 @csrf
@@ -330,14 +330,14 @@
                     </div>
 
                     <div id="passwordHashContainer" class="password-hash-container">
-                        <span class="hash-label">🔐 Contraseña Encriptada (Hash)</span>
+                        <span class="hash-label"> Contraseña Encriptada</span>
                         <span class="hash-value" id="passwordHashValue">---</span>
                     </div>
 
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-outline-primary-dark" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary-dark" id="btnGuardarUsuario">Guardar Usuario</button>
+                    <button type="button" class="btn btn-outline-primary-dark" data-bs-dismiss="modal" style=" color: #fff">Cancelar</button>
+                    <button type="submit" class="btn btn-primary-dark" id="btnGuardarUsuario" style=" color: #fff">Guardar Usuario</button>
                 </div>
             </form>
         </div>
@@ -350,7 +350,7 @@
         <div class="modal-content shadow-lg">
             <div class="modal-header">
                 <h5 class="modal-title">Confirmar Eliminación</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style=" color: #fff"></button>
             </div>
             <div class="modal-body px-4">
                 <div class="delete-warning" style="background: #fff3f3; border: 1px solid #f5c6cb; border-radius: 10px; padding: 1rem;">
@@ -359,11 +359,11 @@
                 </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4">
-                <button type="button" class="btn btn-outline-primary-dark" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-outline-primary-dark" data-bs-dismiss="modal" style=" color: #fff">Cancelar</button>
                 <form id="formDelete" method="POST" action="">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-danger">Eliminar Permanentemente</button>
+                    <button type="submit" class="btn btn-danger" style=" color: #fff">Eliminar Permanentemente</button>
                 </form>
             </div>
         </div>
@@ -376,7 +376,7 @@
         <div class="modal-content shadow-lg">
             <div class="modal-header">
                 <h5 class="modal-title">Detalle del Usuario</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" style=" color: #fff"></button>
             </div>
             <div class="modal-body px-4">
                 <h6 style="color: var(--primary-dark); font-weight: 600; margin-bottom: 1rem;">Datos del Trabajador</h6>
