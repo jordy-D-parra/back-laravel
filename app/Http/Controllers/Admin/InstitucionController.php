@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class InstitucionController extends Controller
 {
-        public function index(Request $request)
+    public function index(Request $request)
     {
         if (!auth()->user()->hasPermission('ver-instituciones')) {
             abort(403, 'No tienes permiso para ver instituciones');
@@ -20,7 +20,7 @@ class InstitucionController extends Controller
         $query = Institucion::with(['estado', 'municipio', 'parroquia'])
             ->withCount(['departamentos', 'responsables']);
 
-        // 📌 SI ES PETICIÓN AJAX (para el frontend)
+        // Peticion AJAX para el frontend
         if ($request->wantsJson() || $request->ajax() || $request->has('todos')) {
             $instituciones = $query
                 ->when($request->buscar, function($query, $buscar) {
@@ -44,7 +44,7 @@ class InstitucionController extends Controller
             ]);
         }
 
-        // 📌 PARA LA VISTA (renderizado inicial)
+        // Renderizado inicial para la vista
         $instituciones = $query
             ->when($request->buscar, function($query, $buscar) {
                 return $query->where(function($q) use ($buscar) {
@@ -219,23 +219,173 @@ class InstitucionController extends Controller
         ]);
     }
 
+    // ============================================================
+    // METODO CORREGIDO (verifica columnas reales con Schema)
+    // ============================================================
     public function destroy(Institucion $institucione)
     {
         if (!auth()->user()->hasPermission('eliminar-institucion')) {
             return response()->json(['success' => false, 'message' => 'No tienes permiso para eliminar instituciones'], 403);
         }
 
-        $institucione->responsables()->delete();
-        foreach ($institucione->departamentos as $departamento) {
-            $departamento->responsables()->delete();
-            $departamento->delete();
-        }
-        $institucione->delete();
+        try {
+            \Illuminate\Support\Facades\DB::beginTransaction();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Institución eliminada junto con sus departamentos y responsables'
-        ]);
+            $institucionId = $institucione->id;
+
+            // 1. Obtener IDs de departamentos y responsables de la institucion
+            $departamentoIds = \App\Models\Departamento::where('institucion_id', $institucionId)
+                ->pluck('id')
+                ->toArray();
+
+            $responsableIds = Responsable::where('institucion_id', $institucionId)
+                ->when(!empty($departamentoIds), function ($q) use ($departamentoIds) {
+                    $q->orWhereIn('departamento_id', $departamentoIds);
+                })
+                ->pluck('id')
+                ->toArray();
+
+            // 2. Verificar dependencias antes de borrar
+            //    Se verifica dinamicamente que la tabla y la columna
+            //    existan antes de consultar, para no romper con tablas
+            //    que no tienen esa FK (ej: fichas_soporte).
+            $bloqueos = [];
+
+            // Helper local: verifica si una tabla tiene una columna
+            $tieneColumna = function ($tabla, $columna) {
+                try {
+                    return \Illuminate\Support\Facades\Schema::hasTable($tabla)
+                        && \Illuminate\Support\Facades\Schema::hasColumn($tabla, $columna);
+                } catch (\Throwable $e) {
+                    return false;
+                }
+            };
+
+            if (!empty($responsableIds)) {
+
+                // Componentes asignados a los responsables
+                if (class_exists(\App\Models\Componente::class) && $tieneColumna('componentes', 'responsable_id')) {
+                    $count = \App\Models\Componente::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} componente(s) asignado(s) a responsables de esta institución";
+                    }
+                }
+
+                // Activos asignados a los responsables
+                if (class_exists(\App\Models\Activo::class) && $tieneColumna('activos', 'responsable_id')) {
+                    $count = \App\Models\Activo::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} activo(s) asignado(s) a responsables de esta institución";
+                    }
+                }
+
+                // Prestamos (receptor / emisor)
+                if (class_exists(\App\Models\Prestamo::class)) {
+                    if ($tieneColumna('prestamos', 'responsable_receptor_id')) {
+                        $countReceptor = \App\Models\Prestamo::whereIn('responsable_receptor_id', $responsableIds)->count();
+                        if ($countReceptor > 0) {
+                            $bloqueos[] = "{$countReceptor} préstamo(s) con responsable receptor de esta institución";
+                        }
+                    }
+                    if ($tieneColumna('prestamos', 'responsable_emisor_id')) {
+                        $countEmisor = \App\Models\Prestamo::whereIn('responsable_emisor_id', $responsableIds)->count();
+                        if ($countEmisor > 0) {
+                            $bloqueos[] = "{$countEmisor} préstamo(s) con responsable emisor de esta institución";
+                        }
+                    }
+                }
+
+                // Solicitudes
+                if (class_exists(\App\Models\Solicitud::class) && $tieneColumna('solicitudes', 'responsable_id')) {
+                    $count = \App\Models\Solicitud::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} solicitud(es) asociada(s) a responsables de esta institución";
+                    }
+                }
+
+                // Fichas de soporte (solo si la columna existe en la tabla)
+                if (class_exists(\App\Models\FichaSoporte::class) && $tieneColumna('fichas_soporte', 'responsable_id')) {
+                    $count = \App\Models\FichaSoporte::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} ficha(s) de soporte asociada(s) a responsables de esta institución";
+                    }
+                }
+            }
+
+            // Dependencias directas de la institucion (sin pasar por responsables)
+            if (class_exists(\App\Models\Activo::class) && $tieneColumna('activos', 'institucion_id')) {
+                $count = \App\Models\Activo::where('institucion_id', $institucionId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} activo(s) asociado(s) directamente a la institución";
+                }
+            }
+
+            if (class_exists(\App\Models\Componente::class) && $tieneColumna('componentes', 'institucion_id')) {
+                $count = \App\Models\Componente::where('institucion_id', $institucionId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} componente(s) asociado(s) directamente a la institución";
+                }
+            }
+
+            if (class_exists(\App\Models\Prestamo::class) && $tieneColumna('prestamos', 'institucion_id')) {
+                $count = \App\Models\Prestamo::where('institucion_id', $institucionId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} préstamo(s) asociado(s) a la institución";
+                }
+            }
+
+            if (class_exists(\App\Models\Solicitud::class) && $tieneColumna('solicitudes', 'institucion_id')) {
+                $count = \App\Models\Solicitud::where('institucion_id', $institucionId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} solicitud(es) asociada(s) a la institución";
+                }
+            }
+
+            // Si hay bloqueos, detener y avisar
+            if (!empty($bloqueos)) {
+                \Illuminate\Support\Facades\DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se puede eliminar la institución porque tiene registros dependientes. Detalle:',
+                    'detalles' => $bloqueos,
+                ], 400);
+            }
+
+            // 3. Sin dependencias: proceder a borrar
+            //    Orden: responsables de departamentos -> responsables directos
+            //           -> departamentos -> institucion
+            if (!empty($departamentoIds)) {
+                Responsable::whereIn('departamento_id', $departamentoIds)->delete();
+            }
+
+            Responsable::where('institucion_id', $institucionId)->delete();
+
+            if (!empty($departamentoIds)) {
+                \App\Models\Departamento::whereIn('id', $departamentoIds)->delete();
+            }
+
+            $institucione->delete();
+
+            \Illuminate\Support\Facades\DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Institución eliminada junto con sus departamentos y responsables'
+            ]);
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error('Error al eliminar institución #' . $institucione->id . ': ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'No se pudo eliminar la institución. Detalle: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function toggleStatus(Institucion $institucione)

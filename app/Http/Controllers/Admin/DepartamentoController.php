@@ -222,22 +222,141 @@ class DepartamentoController extends Controller
         ]);
     }
 
+    // ============================================================
+    // METODO CORREGIDO
+    // Verifica dependencias antes de borrar. Si no hay, elimina
+    // los responsables del departamento y luego el departamento.
+    // ============================================================
     public function destroy(Departamento $departamento)
     {
         if (!auth()->user()->hasPermission('eliminar-departamento')) {
             return response()->json(['success' => false, 'message' => 'No tienes permiso para eliminar departamentos'], 403);
         }
 
-        // Liberar responsables (no eliminarlos)
-        Responsable::where('departamento_id', $departamento->id)
-            ->update(['departamento_id' => null]);
+        try {
+            \Illuminate\Support\Facades\DB::beginTransaction();
 
-        $departamento->delete();
+            $departamentoId = $departamento->id;
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Departamento eliminado exitosamente'
-        ]);
+            // IDs de responsables que pertenecen a este departamento
+            $responsableIds = Responsable::where('departamento_id', $departamentoId)
+                ->pluck('id')
+                ->toArray();
+
+            // Helper local: verifica si una tabla tiene una columna
+            $tieneColumna = function ($tabla, $columna) {
+                try {
+                    return \Illuminate\Support\Facades\Schema::hasTable($tabla)
+                        && \Illuminate\Support\Facades\Schema::hasColumn($tabla, $columna);
+                } catch (\Throwable $e) {
+                    return false;
+                }
+            };
+
+            $bloqueos = [];
+
+            if (!empty($responsableIds)) {
+                // Componentes
+                if (class_exists(\App\Models\Componente::class) && $tieneColumna('componentes', 'responsable_id')) {
+                    $count = \App\Models\Componente::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} componente(s) asignado(s) a responsables de este departamento";
+                    }
+                }
+
+                // Activos
+                if (class_exists(\App\Models\Activo::class) && $tieneColumna('activos', 'responsable_id')) {
+                    $count = \App\Models\Activo::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} activo(s) asignado(s) a responsables de este departamento";
+                    }
+                }
+
+                // Prestamos
+                if (class_exists(\App\Models\Prestamo::class)) {
+                    if ($tieneColumna('prestamos', 'responsable_receptor_id')) {
+                        $count = \App\Models\Prestamo::whereIn('responsable_receptor_id', $responsableIds)->count();
+                        if ($count > 0) {
+                            $bloqueos[] = "{$count} préstamo(s) con responsables de este departamento como receptores";
+                        }
+                    }
+                    if ($tieneColumna('prestamos', 'responsable_emisor_id')) {
+                        $count = \App\Models\Prestamo::whereIn('responsable_emisor_id', $responsableIds)->count();
+                        if ($count > 0) {
+                            $bloqueos[] = "{$count} préstamo(s) con responsables de este departamento como emisores";
+                        }
+                    }
+                }
+
+                // Solicitudes
+                if (class_exists(\App\Models\Solicitud::class) && $tieneColumna('solicitudes', 'responsable_id')) {
+                    $count = \App\Models\Solicitud::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} solicitud(es) asociada(s) a responsables de este departamento";
+                    }
+                }
+
+                // Fichas de soporte
+                if (class_exists(\App\Models\FichaSoporte::class) && $tieneColumna('fichas_soporte', 'responsable_id')) {
+                    $count = \App\Models\FichaSoporte::whereIn('responsable_id', $responsableIds)->count();
+                    if ($count > 0) {
+                        $bloqueos[] = "{$count} ficha(s) de soporte asociada(s) a responsables de este departamento";
+                    }
+                }
+            }
+
+            // Dependencias directas del departamento
+            if (class_exists(\App\Models\Activo::class) && $tieneColumna('activos', 'departamento_id')) {
+                $count = \App\Models\Activo::where('departamento_id', $departamentoId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} activo(s) asociado(s) directamente al departamento";
+                }
+            }
+
+            if (class_exists(\App\Models\Componente::class) && $tieneColumna('componentes', 'departamento_id')) {
+                $count = \App\Models\Componente::where('departamento_id', $departamentoId)->count();
+                if ($count > 0) {
+                    $bloqueos[] = "{$count} componente(s) asociado(s) directamente al departamento";
+                }
+            }
+
+            // Si hay bloqueos, detener y avisar
+            if (!empty($bloqueos)) {
+                \Illuminate\Support\Facades\DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se puede eliminar el departamento porque tiene registros dependientes. Detalle:',
+                    'detalles' => $bloqueos,
+                ], 400);
+            }
+
+            // Sin dependencias: eliminar responsables del departamento y luego el departamento
+            if (!empty($responsableIds)) {
+                Responsable::whereIn('id', $responsableIds)->delete();
+            }
+
+            $departamento->delete();
+
+            \Illuminate\Support\Facades\DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Departamento y sus responsables eliminados exitosamente'
+            ]);
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+
+            \Illuminate\Support\Facades\Log::error('Error al eliminar departamento #' . $departamento->id . ': ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'No se pudo eliminar el departamento. Detalle: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function toggleStatus(Departamento $departamento)

@@ -64,6 +64,69 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ===========================
+    // 🆕 TOAST CON LISTA (para bloqueos de eliminación)
+    // ===========================
+    function mostrarToastConLista(titulo, items, tipo = 'warning') {
+        const colores = { success: '#1e7e34', error: '#c5221f', warning: '#f6c23e', info: '#1e3c72' };
+        const fondo = colores[tipo] || colores.warning;
+
+        // Remover toasts viejos
+        document.querySelectorAll('.toast-entidad-lista').forEach(t => t.remove());
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-entidad-lista';
+        toast.style.cssText = `
+            position: fixed; top: 20px; right: 20px;
+            background: #fff; color: #212529;
+            padding: 16px 20px; border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25); z-index: 99999;
+            font-size: 0.9rem;
+            max-width: 420px; min-width: 320px;
+            border-left: 6px solid ${fondo};
+            white-space: normal;
+        `;
+
+        const listaHtml = items.map(it => `<li style="margin-bottom:4px">${escapeHtml(it)}</li>`).join('');
+
+        toast.innerHTML = `
+            <div style="display:flex; align-items:flex-start; gap:10px;">
+                <span style="font-size:1.4rem; line-height:1; color:${fondo}; font-weight:bold;">⚠</span>
+                <div style="flex:1">
+                    <div style="font-weight:700; color:${fondo}; margin-bottom:8px;">${escapeHtml(titulo)}</div>
+                    <ul style="margin:0; padding-left:20px; color:#333;">
+                        ${listaHtml}
+                    </ul>
+                    <div style="margin-top:10px; font-size:0.8rem; color:#666;">
+                        Reasigne o elimine esos registros antes de continuar.
+                    </div>
+                </div>
+                <button type="button" style="
+                    background:transparent; border:none; font-size:1.1rem; cursor:pointer;
+                    color:#999; line-height:1; padding:0 4px;"
+                    onmouseover="this.style.color='#333'" onmouseout="this.style.color='#999'"
+                    aria-label="Cerrar">✕</button>
+            </div>
+        `;
+
+        toast.querySelector('button').addEventListener('click', () => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        });
+
+        document.body.appendChild(toast);
+
+        // Auto-cerrar a los 9 segundos
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 9000);
+    }
+
+    // ===========================
     // PAGINACIÓN GENÉRICA
     // ===========================
     function paginar(datos, pagina) {
@@ -716,7 +779,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             bootstrap.Modal.getInstance(document.getElementById('modalWizardEntidad')).hide();
-            mostrarToast('✅ Entidad registrada: Institución + Departamento + Responsable', 'success');
+            mostrarToast(' Entidad registrada: Institución + Departamento + Responsable', 'success');
 
             setTimeout(() => {
                 cargarInstituciones();
@@ -779,10 +842,14 @@ document.addEventListener('DOMContentLoaded', function() {
         new bootstrap.Modal(document.getElementById('modalEliminar')).show();
     };
 
+    // ===========================
+    // 🆕 LISTENER DE ELIMINAR (con manejo de detalles)
+    // ===========================
     document.getElementById('btnConfirmarEliminar')?.addEventListener('click', function() {
         if (!elementoAEliminar) return;
         const btn = this;
 
+        // Doble confirmación
         if (btn.getAttribute('data-confirmado') !== 'true') {
             btn.textContent = '¿Confirmar?';
             btn.className = 'btn btn-warning';
@@ -796,24 +863,71 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const { tipo, id } = elementoAEliminar;
+
         fetch(getUrl(tipo, id), {
             method: 'DELETE',
-            headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
-        })
-        .then(r => r.json())
-        .then(result => {
-            bootstrap.Modal.getInstance(document.getElementById('modalEliminar')).hide();
-            if (result.success) {
-                mostrarToast(result.message || 'Eliminado', 'success');
-                if (tipo === 'institucion') { cargarInstituciones(); cargarDepartamentos(); cargarResponsables(); }
-                else if (tipo === 'departamento') cargarDepartamentos();
-                else cargarResponsables();
-            } else {
-                mostrarToast(result.message || 'Error', 'error');
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
             }
+        })
+        .then(async (r) => {
+            let data = null;
+            try { data = await r.json(); } catch (e) { data = null; }
+            return { ok: r.ok, status: r.status, data };
+        })
+        .then(({ ok, status, data }) => {
+            bootstrap.Modal.getInstance(document.getElementById('modalEliminar'))?.hide();
+
+            // Resetear botón
             btn.textContent = 'Eliminar';
             btn.className = 'btn btn-danger';
             btn.removeAttribute('data-confirmado');
+
+            // Caso: bloqueado por dependencias (400 con detalles)
+            if (!ok && data && Array.isArray(data.detalles) && data.detalles.length > 0) {
+                mostrarToastConLista(
+                    data.message || 'No se puede eliminar porque tiene registros dependientes:',
+                    data.detalles,
+                    'warning'
+                );
+                return;
+            }
+
+            // Caso: error con mensaje pero sin detalles
+            if (!ok) {
+                mostrarToast(
+                    (data && data.message) ? data.message : `Error al eliminar (HTTP ${status})`,
+                    'error'
+                );
+                return;
+            }
+
+            // Caso: éxito
+            if (data && data.success) {
+                mostrarToast(data.message || 'Eliminado correctamente', 'success');
+
+                if (tipo === 'institucion') {
+                    cargarInstituciones();
+                    cargarDepartamentos();
+                    cargarResponsables();
+                } else if (tipo === 'departamento') {
+                    cargarDepartamentos();
+                } else {
+                    cargarResponsables();
+                }
+            } else {
+                mostrarToast((data && data.message) ? data.message : 'Respuesta inesperada del servidor', 'error');
+            }
+        })
+        .catch((err) => {
+            bootstrap.Modal.getInstance(document.getElementById('modalEliminar'))?.hide();
+            btn.textContent = 'Eliminar';
+            btn.className = 'btn btn-danger';
+            btn.removeAttribute('data-confirmado');
+            console.error('Error al eliminar:', err);
+            mostrarToast('Error de conexión con el servidor', 'error');
         });
     });
 
