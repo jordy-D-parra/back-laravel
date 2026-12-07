@@ -18,12 +18,6 @@ class CorreoImapService
 
     /**
      * Lee correos nuevos del buzón IMAP.
-     *
-     * ✅ OPTIMIZACIONES:
-     * - Evita reprocesar correos ya existentes (por message_id)
-     * - Clasifica correctamente solicitud vs soporte
-     * - Marca como leído SOLO si se procesó correctamente
-     * - No genera duplicados en correos_recibidos
      */
     public function leerCorreosNuevos(): int
     {
@@ -38,11 +32,16 @@ class CorreoImapService
 
             $count = 0;
             $errores = 0;
+            $ignorados = 0;
 
             foreach ($messages as $message) {
                 try {
-                    if ($this->procesarMensaje($message)) {
+                    $resultado = $this->procesarMensaje($message);
+                    
+                    if ($resultado === 'guardado') {
                         $count++;
+                    } elseif ($resultado === 'ignorado') {
+                        $ignorados++;
                     }
                 } catch (\Throwable $e) {
                     $errores++;
@@ -52,7 +51,7 @@ class CorreoImapService
 
             $client->disconnect();
 
-            Log::info("📬 Correos procesados: {$count} nuevos, {$errores} errores");
+            Log::info("📬 Correos: {$count} guardados, {$ignorados} ignorados (basura/spam), {$errores} errores");
 
             return $count;
         } catch (\Exception $e) {
@@ -63,10 +62,8 @@ class CorreoImapService
 
     /**
      * Procesa un mensaje individual.
-     *
-     * ✅ NO duplica si el message_id ya existe en correos_recibidos
      */
-    private function procesarMensaje($message): bool
+    private function procesarMensaje($message): string
     {
         try {
             $messageId = $message->getMessageId();
@@ -74,26 +71,49 @@ class CorreoImapService
             // ✅ VERIFICACIÓN 1: Si ya existe, marcar como leído y salir
             if (CorreoRecibido::where('message_id', $messageId)->exists()) {
                 $message->setFlag('Seen');
-                Log::info("⏭️ Correo ya procesado (message_id: {$messageId})");
-                return false;
+                return 'ignorado';
             }
 
             $from = $message->getFrom()[0] ?? null;
-            $fromEmail = $from ? $from->mail : 'desconocido@dominio.com';
+            $fromEmail = $from ? strtolower($from->mail) : '';
             $fromName = $from ? ($from->personal ?? '') : '';
             $subject = $message->getSubject() ?? '(Sin asunto)';
             $bodyText = $message->getTextBody() ?? '';
             $bodyHtml = $message->getHTMLBody() ?? '';
 
-            // ✅ Adjuntos con límite de tamaño (evitar base64 gigante)
-            $attachments = [];
-            foreach ($message->getAttachments() as $attachment) {
-                $size = $attachment->getSize();
-                $attachments[] = [
-                    'name' => $attachment->getName(),
-                    'size' => $size,
-                    'size_human' => $this->formatBytes($size),
-                ];
+            // 🚫 FILTRO 1: Ignorar correos automáticos y de rebote (Mail Delivery, Postmaster, etc.)
+            $remitentesBasura = [
+                'mailer-daemon', 'mail-daemon', 'postmaster', 
+                'no-reply', 'noreply', 'donotreply'
+            ];
+
+            foreach ($remitentesBasura as $basura) {
+                if (str_contains($fromEmail, $basura)) {
+                    $message->setFlag('Seen');
+                    Log::info("🗑️ Correo ignorado (remitente automático: {$fromEmail}): {$subject}");
+                    return 'ignorado';
+                }
+            }
+
+            // 🚫 FILTRO 2: Ignorar asuntos de error de entrega o spam
+            $textoAsunto = mb_strtolower($subject, 'UTF-8');
+            $patronesAsuntoBasura = [
+                'delivery status notification',
+                'undelivered mail',
+                'mail delivery failed',
+                'returned to sender',
+                'failure notice',
+                'delivery has failed',
+                'spam',
+                'virus detectado',
+            ];
+
+            foreach ($patronesAsuntoBasura as $patron) {
+                if (str_contains($textoAsunto, $patron)) {
+                    $message->setFlag('Seen');
+                    Log::info("🗑️ Correo ignorado (asunto de rebote/spam): {$subject}");
+                    return 'ignorado';
+                }
             }
 
             // ✅ CLASIFICACIÓN INTELIGENTE
@@ -113,7 +133,18 @@ class CorreoImapService
                 $fechaRequerida = $datosExtraidos['fecha_requerida'] ?? null;
             }
 
-            // ✅ CREAR REGISTRO EN correos_recibidos
+            // ✅ Adjuntos
+            $attachments = [];
+            foreach ($message->getAttachments() as $attachment) {
+                $size = $attachment->getSize();
+                $attachments[] = [
+                    'name' => $attachment->getName(),
+                    'size' => $size,
+                    'size_human' => $this->formatBytes($size),
+                ];
+            }
+
+            // ✅ CREAR REGISTRO EN correos_recibidos (Solo los válidos)
             CorreoRecibido::create([
                 'message_id' => $messageId,
                 'from_email' => $fromEmail,
@@ -133,14 +164,15 @@ class CorreoImapService
             // ✅ Marcar como leído SOLO tras crear el registro
             $message->setFlag('Seen');
 
-            Log::info("✅ Correo procesado [{$tipo}]: {$subject} de {$fromEmail}");
+            Log::info("✅ Correo guardado [{$tipo}]: {$subject} de {$fromEmail}");
 
-            return true;
+            return 'guardado';
+
         } catch (\Exception $e) {
             Log::error('Error procesando mensaje: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
-            return false;
+            return 'error';
         }
     }
 
