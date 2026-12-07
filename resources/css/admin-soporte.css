@@ -1424,3 +1424,71 @@
         font-size: 0.75rem;
     }
 }
+
+  /* ============================================================
+       DROPDOWNS DE BÚSQUEDA (ACTIVO / TÉCNICO)
+       ============================================================ */
+    .activo-buscar-container,
+    .tecnico-search-container {
+        position: relative;
+    }
+
+    .search-dropdown,
+    .activo-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1055;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        max-height: 280px;
+        overflow-y: auto;
+        margin-top: 4px;
+        padding: 0;
+    }
+
+    .search-dropdown-item {
+        padding: 0.65rem 0.85rem;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f3f5;
+        font-size: 0.9rem;
+        transition: background 0.15s ease;
+    }
+
+    .search-dropdown-item:last-child {
+        border-bottom: none;
+    }
+
+    .search-dropdown-item:hover {
+        background: rgba(30, 60, 114, 0.06);
+    }
+
+    .search-empty {
+        padding: 0.85rem;
+        color: #6c757d;
+        font-size: 0.85rem;
+        text-align: center;
+    }
+
+    .search-empty.text-danger {
+        color: #c5221f !important;
+    }
+
+    /* Resultados del buscador de técnicos */
+    .tecnico-search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 1055;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.75rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        max-height: 280px;
+        overflow-y: auto;
+        margin-top: 4px;
+    }

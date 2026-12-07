@@ -22,6 +22,25 @@
             </h4>
             <p>Gestión de mantenimiento y reparaciones</p>
         </div>
+
+        {{-- BOTONES DE REGISTRO --}}
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-primary-dark" onclick="abrirModalCrearFicha()" style="color:#fff;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; margin-right:4px; vertical-align:middle;">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Nueva Ficha
+            </button>
+            <button type="button" class="btn btn-outline-primary-dark" onclick="abrirModalEquipoExterno()" style="color:#fff">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; margin-right:4px; vertical-align:middle;">
+                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2"/>
+                    <line x1="9" y1="4" x2="9" y2="20"/>
+                    <line x1="15" y1="4" x2="15" y2="20"/>
+                </svg>
+                Equipo Externo
+            </button>
+        </div>
     </div>
 
     {{-- ========== TARJETAS DE ESTADÍSTICAS ========== --}}
@@ -160,7 +179,6 @@
                         Excel
                     </button>
                     @endif
-
                     <button class="btn btn-outline-primary-dark btn-sm" id="limpiarFiltros">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 6h18M8 6V4h8v2M18 6v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6"/>
@@ -487,7 +505,7 @@
                         <div class="activo-buscar-container">
                             <input type="text" class="form-control" id="activoBuscarInput" placeholder="Escriba el serial, modelo o marca del activo..." autocomplete="off">
                             <input type="hidden" id="fichaActivoId" name="activo_id" value="">
-                            <div class="activo-dropdown" id="activoDropdown"></div>
+                            <div class="activo-dropdown search-dropdown" id="activoDropdown"></div>
                         </div>
                         <div class="activo-seleccionado-info" id="activoSeleccionadoInfo" style="display: none;">
                             <span class="fw-medium" id="activoSeleccionadoTexto"></span>
@@ -509,7 +527,7 @@
                                 </span>
                                 <input type="text" class="form-control" id="tecnicoBuscarInput" placeholder="Buscar por cédula, nombre o usuario..." autocomplete="off">
                             </div>
-                            <div id="tecnicoSearchResults" class="tecnico-search-results" style="display:none;"></div>
+                            <div id="tecnicoSearchResults" class="tecnico-search-results search-dropdown" style="display:none;"></div>
                             <div id="tecnicoEncontrado" class="tecnico-encontrado" style="display:none;">
                                 <div class="d-flex align-items-start gap-2">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e3c72" stroke-width="2" class="mt-1 flex-shrink-0">
@@ -652,7 +670,7 @@
                                     </span>
                                     <input type="text" class="form-control" id="ext_tecnicoBuscarInput" placeholder="Buscar por cédula, nombre o usuario..." autocomplete="off">
                                 </div>
-                                <div id="extTecnicoSearchResults" class="tecnico-search-results" style="display:none;"></div>
+                                <div id="extTecnicoSearchResults" class="tecnico-search-results search-dropdown" style="display:none;"></div>
                                 <div id="extTecnicoEncontrado" class="tecnico-encontrado" style="display:none;">
                                     <div class="d-flex align-items-start gap-2">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e3c72" stroke-width="2" class="mt-1 flex-shrink-0">

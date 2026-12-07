@@ -61,8 +61,9 @@ class FichaSoporteController extends Controller
             ->orderBy('serial')
             ->get();
 
+        // ✅ SOLO técnicos e ingenieros (se excluye admin/super_admin)
         $tecnicos = Usuario::whereHas('rol', fn($q) =>
-                $q->whereIn('nombre', ['admin', 'ingeniero', 'tecnico']))
+                $q->whereIn('nombre', ['ingeniero', 'tecnico']))
             ->with('trabajador')
             ->orderBy('usuario')
             ->get();
@@ -89,7 +90,50 @@ class FichaSoporteController extends Controller
         ));
     }
 
-    
+    // ============================================================
+    // BUSCAR TÉCNICOS (endpoint para el buscador del modal)
+    // GET /admin/api/tecnicos?search=...
+    // Solo devuelve usuarios con rol 'tecnico' o 'ingeniero'
+    // ============================================================
+    public function tecnicos(Request $request)
+    {
+        if (!auth()->check()) {
+            return response()->json([], 401);
+        }
+
+        $search = trim((string) $request->input('search', ''));
+
+        $query = Usuario::query()
+            ->whereHas('rol', function ($q) {
+                $q->whereIn('nombre', ['ingeniero', 'tecnico']);
+            })
+            ->where('status', 'activo')
+            ->with(['trabajador', 'rol']);
+
+        if ($search !== '') {
+            $query->where(function ($sub) use ($search) {
+                $sub->where('usuario', 'ILIKE', "%{$search}%")
+                    ->orWhereHas('trabajador', function ($t) use ($search) {
+                        $t->where('nombre',   'ILIKE', "%{$search}%")
+                          ->orWhere('apellido', 'ILIKE', "%{$search}%")
+                          ->orWhere('cedula',   'ILIKE', "%{$search}%")
+                          ->orWhereRaw("(nombre || ' ' || apellido) ILIKE ?", ["%{$search}%"]);
+                    });
+            });
+        }
+
+        $tecnicos = $query->limit(15)->get()->map(function ($u) {
+            return [
+                'id'               => $u->id,
+                'usuario'          => $u->usuario,
+                'trabajador'       => $u->trabajador,
+                'rol'              => $u->rol ? ['nombre' => $u->rol->nombre] : null,
+                'cupos_disponibles'=> 5, // ajusta si tienes lógica real de cupos
+            ];
+        });
+
+        return response()->json($tecnicos);
+    }
 
     public function getTecnicosAsignados()
     {
@@ -1176,7 +1220,7 @@ class FichaSoporteController extends Controller
                 'permitido' => false,
                 'mensaje' => "⚠️ El técnico {$nombreTecnico} ya tiene "
                     . "{$fichasActivasSemana} reparaciones activas esta semana "
-                    . "(límite: {$limiteSemana}).\n\n"
+                    . "(límite: {$limiteSemanal}).\n\n"
                     . "Por favor, selecciona otro técnico o espera a que finalice alguna reparación.",
                 'fichas_activas' => $fichasActivasSemana,
                 'limite' => $limiteSemanal,

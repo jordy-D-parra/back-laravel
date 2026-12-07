@@ -644,34 +644,57 @@ Route::prefix("soporte")->name("soporte.")->group(function () {
         });
 
         // ============================================================
-        // API TECNICOS
+        // API TECNICOS  ✅ CORREGIDO
+        // Solo devuelve usuarios con rol 'tecnico' o 'ingeniero'
+        // Busca por usuario, nombre, apellido, cédula o nombre completo
         // ============================================================
         Route::prefix("api")->group(function () {
+
+            // Lista de técnicos (para el buscador del modal)
             Route::get("/tecnicos", function (Request $request) {
-                $search = $request->get("search");
+                $search = trim((string) $request->get("search", ""));
 
-                $query = App\Models\Usuario::whereHas("rol", function ($q) {
-                    $q->whereIn("nombre", ["tecnico", "admin", "ingeniero"]);
-                })->with("trabajador");
+                $query = App\Models\Usuario::query()
+                    ->whereHas("rol", function ($q) {
+                        // ✅ SOLO técnicos e ingenieros (se quitó 'admin')
+                        $q->whereIn("nombre", ["tecnico", "ingeniero"]);
+                    })
+                    ->where("status", "activo")
+                    ->with(["trabajador", "rol"]);
 
-                if ($search) {
+                if ($search !== "") {
                     $query->where(function ($q) use ($search) {
-                        $q->where("usuario", "like", "%{$search}%")
+                        $q->where("usuario", "ILIKE", "%{$search}%")
                           ->orWhereHas("trabajador", function ($tq) use ($search) {
-                              $tq->where("cedula", "like", "%{$search}%")
-                                 ->orWhere("nombre", "like", "%{$search}%")
-                                 ->orWhere("apellido", "like", "%{$search}%");
+                              $tq->where("cedula", "ILIKE", "%{$search}%")
+                                 ->orWhere("nombre", "ILIKE", "%{$search}%")
+                                 ->orWhere("apellido", "ILIKE", "%{$search}%")
+                                 ->orWhereRaw("(nombre || ' ' || apellido) ILIKE ?", ["%{$search}%"]);
                           });
                     });
                 }
 
-                return response()->json($query->limit(15)->get());
+                $tecnicos = $query->orderBy("usuario")->limit(15)->get()->map(function ($u) {
+                    return [
+                        "id"                 => $u->id,
+                        "usuario"            => $u->usuario,
+                        "trabajador"         => $u->trabajador,
+                        "rol"                => $u->rol ? ["nombre" => $u->rol->nombre] : null,
+                        "cupos_disponibles"  => 5, // ajusta si tienes lógica real
+                    ];
+                });
+
+                return response()->json($tecnicos);
             });
 
+            // Detalle de un técnico
             Route::get("/tecnicos/{id}", function ($id) {
-                $tecnico = App\Models\Usuario::whereHas("rol", function ($q) {
-                    $q->whereIn("nombre", ["tecnico", "admin", "ingeniero"]);
-                })->with("trabajador")->find($id);
+                $tecnico = App\Models\Usuario::query()
+                    ->whereHas("rol", function ($q) {
+                        $q->whereIn("nombre", ["tecnico", "ingeniero"]);
+                    })
+                    ->with(["trabajador", "rol"])
+                    ->find($id);
 
                 if (!$tecnico) {
                     return response()->json(["success" => false, "message" => "Tecnico no encontrado"], 404);

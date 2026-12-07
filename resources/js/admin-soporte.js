@@ -521,7 +521,266 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ============================================================
-    // CREAR FICHA MANUAL
+    // ✅ FUNCIONES PARA ABRIR MODALES DE REGISTRO
+    // ============================================================
+    window.abrirModalCrearFicha = function () {
+        const form = document.getElementById('formCrearFicha');
+        if (form) form.reset();
+
+        const activoId = document.getElementById('fichaActivoId');
+        const tecnicoId = document.getElementById('fichaTecnicoId');
+        const tecnicoNombre = document.getElementById('fichaTecnicoNombre');
+        const activoInput = document.getElementById('activoBuscarInput');
+        const infoActivo = document.getElementById('activoSeleccionadoInfo');
+        const dropdownActivo = document.getElementById('activoDropdown');
+        const tecnicoEncontrado = document.getElementById('tecnicoEncontrado');
+        const tecnicoSearchResults = document.getElementById('tecnicoSearchResults');
+
+        if (activoId) activoId.value = '';
+        if (tecnicoId) tecnicoId.value = '';
+        if (tecnicoNombre) tecnicoNombre.value = '';
+        if (activoInput) activoInput.value = '';
+        if (infoActivo) infoActivo.style.display = 'none';
+        if (dropdownActivo) dropdownActivo.style.display = 'none';
+        if (tecnicoEncontrado) tecnicoEncontrado.style.display = 'none';
+        if (tecnicoSearchResults) tecnicoSearchResults.style.display = 'none';
+
+        new bootstrap.Modal(document.getElementById('modalCrearFicha')).show();
+    };
+
+    // ============================================================
+    // ✅ EQUIPO EXTERNO — abrir modal + cargar selects
+    // ============================================================
+    window.abrirModalEquipoExterno = function () {
+        const form = document.getElementById('formEquipoExterno');
+        if (form) form.reset();
+
+        const feedback = document.getElementById('ext_serial_feedback');
+        if (feedback) {
+            feedback.textContent = 'Ingrese el número de serie para verificar si ya existe';
+            feedback.className = 'text-muted';
+        }
+
+        const tecnicoEncontrado = document.getElementById('extTecnicoEncontrado');
+        const tecnicoSearchResults = document.getElementById('extTecnicoSearchResults');
+        const tecnicoId = document.getElementById('ext_fichaTecnicoId');
+        const tecnicoNombre = document.getElementById('ext_fichaTecnicoNombre');
+
+        if (tecnicoEncontrado) tecnicoEncontrado.style.display = 'none';
+        if (tecnicoSearchResults) tecnicoSearchResults.style.display = 'none';
+        if (tecnicoId) tecnicoId.value = '';
+        if (tecnicoNombre) tecnicoNombre.value = '';
+
+        // Cargar selects
+        cargarCategoriasExterno();
+        cargarInstitucionesExterno();
+        resetResponsablesExterno();
+
+        new bootstrap.Modal(document.getElementById('modalEquipoExterno')).show();
+    };
+
+    // ---------- Cargar Categorías ----------
+    function cargarCategoriasExterno() {
+        const select = document.getElementById('ext_categoria_id');
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Cargando categorías...</option>';
+        select.disabled = true;
+
+        fetch('/admin/equipos/categorias-list', {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            const lista = data.data || data || [];
+            select.innerHTML = '<option value="">Seleccionar categoría...</option>';
+            lista.forEach(c => {
+                select.innerHTML += `<option value="${c.id}">${escapeHtml(c.nombre)}</option>`;
+            });
+            select.disabled = false;
+        })
+        .catch(err => {
+            console.error('Error al cargar categorías:', err);
+            select.innerHTML = '<option value="">Error al cargar categorías</option>';
+            select.disabled = false;
+        });
+    }
+
+    // ---------- Cargar Instituciones ----------
+    function cargarInstitucionesExterno() {
+        const select = document.getElementById('ext_institucion_id');
+        if (!select) return;
+
+        select.innerHTML = '<option value="">Cargando instituciones...</option>';
+        select.disabled = true;
+
+        fetch('/admin/instituciones?todos=1', {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            const lista = data.data || data || [];
+            select.innerHTML = '<option value="">Seleccionar institución...</option>';
+            lista.forEach(i => {
+                select.innerHTML += `<option value="${i.id}">${escapeHtml(i.nombre)}</option>`;
+            });
+            select.disabled = false;
+        })
+        .catch(err => {
+            console.error('Error al cargar instituciones:', err);
+            select.innerHTML = '<option value="">Error al cargar instituciones</option>';
+            select.disabled = false;
+        });
+    }
+
+    // ---------- Responsables dependientes de institución ----------
+    function resetResponsablesExterno() {
+        const select = document.getElementById('ext_responsable_id');
+        if (!select) return;
+        select.innerHTML = '<option value="">Seleccionar institución primero</option>';
+        select.disabled = true;
+    }
+
+    document.getElementById('ext_institucion_id')?.addEventListener('change', function () {
+        const instId = this.value;
+        const select = document.getElementById('ext_responsable_id');
+        if (!select) return;
+
+        if (!instId) {
+            resetResponsablesExterno();
+            return;
+        }
+
+        select.innerHTML = '<option value="">Cargando responsables...</option>';
+        select.disabled = true;
+
+        fetch(`/admin/responsables?institucion_id=${instId}&todos=1`, {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            const lista = data.data || data || [];
+            select.innerHTML = '<option value="">Seleccionar responsable...</option>';
+            lista.forEach(r => {
+                select.innerHTML += `<option value="${r.id}">${escapeHtml(r.nombre)} — ${escapeHtml(r.cargo || '')}</option>`;
+            });
+            select.disabled = false;
+        })
+        .catch(err => {
+            console.error('Error al cargar responsables:', err);
+            select.innerHTML = '<option value="">Error al cargar responsables</option>';
+            select.disabled = false;
+        });
+    });
+
+    // ---------- Buscador de técnico del modal EQUIPO EXTERNO ----------
+    const extTecnicoInput = document.getElementById('ext_tecnicoBuscarInput');
+    const extTecnicoResults = document.getElementById('extTecnicoSearchResults');
+
+    if (extTecnicoInput) {
+        extTecnicoInput.addEventListener('input', debounce(function () {
+            const buscar = this.value.trim();
+
+            if (buscar.length < 2) {
+                extTecnicoResults.style.display = 'none';
+                return;
+            }
+
+            extTecnicoResults.style.display = 'block';
+            extTecnicoResults.innerHTML = '<div class="p-2 text-muted small">Buscando técnicos...</div>';
+
+            fetch(`/admin/api/tecnicos?search=${encodeURIComponent(buscar)}`, {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(r => r.json())
+            .then(tecnicos => {
+                if (!tecnicos || tecnicos.length === 0) {
+                    extTecnicoResults.innerHTML = '<div class="p-2 text-muted small">No se encontraron técnicos</div>';
+                    return;
+                }
+
+                extTecnicoResults.innerHTML = '';
+
+                tecnicos.forEach(t => {
+                    const trabajador = t.trabajador;
+                    const nombreCompleto = trabajador
+                        ? `${trabajador.nombre || ''} ${trabajador.apellido || ''}`.trim()
+                        : t.usuario;
+
+                    const item = document.createElement('div');
+                    item.className = 'p-2';
+                    item.style.cssText = 'border-bottom: 1px solid #e9ecef; cursor: pointer;';
+
+                    item.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${escapeHtml(nombreCompleto)}</strong><br>
+                                <small class="text-muted">C.I: ${escapeHtml(trabajador?.cedula || 'N/A')} · ${escapeHtml(t.usuario)}</small>
+                            </div>
+                        </div>
+                    `;
+
+                    item.addEventListener('click', () => seleccionarTecnicoExterno(t, nombreCompleto));
+                    extTecnicoResults.appendChild(item);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                extTecnicoResults.innerHTML = '<div class="p-2 text-danger small">Error al buscar técnicos</div>';
+            });
+        }, 300));
+    }
+
+    function seleccionarTecnicoExterno(tecnico, nombreCompleto) {
+        document.getElementById('ext_fichaTecnicoId').value = tecnico.id;
+        document.getElementById('ext_fichaTecnicoNombre').value = nombreCompleto;
+
+        document.getElementById('extTecnicoEncontradoNombre').textContent = nombreCompleto;
+        document.getElementById('extTecnicoEncontradoCedula').textContent =
+            `C.I: ${tecnico.trabajador?.cedula || 'N/A'}`;
+        document.getElementById('extTecnicoEncontradoUsuario').textContent =
+            `Usuario: ${tecnico.usuario}`;
+
+        document.getElementById('extTecnicoEncontrado').style.display = 'block';
+        document.getElementById('extTecnicoSearchResults').style.display = 'none';
+        document.getElementById('ext_tecnicoBuscarInput').value = '';
+    }
+
+    // ---------- Submit Equipo Externo ----------
+    document.getElementById('formEquipoExterno')?.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('btnGuardarEquipoExterno') || this.querySelector('button[type="submit"]');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Registrando...';
+
+        fetch('/admin/soporte/equipo-externo', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
+            body: new FormData(this)
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                bootstrap.Modal.getInstance(document.getElementById('modalEquipoExterno')).hide();
+                mostrarNotificacion('success', data.message || 'Equipo externo registrado exitosamente');
+                cargarFichas(1);
+            } else {
+                let msg = data.message || 'Error al registrar el equipo externo';
+                if (data.errors) msg += '\n' + Object.values(data.errors).flat().join('\n');
+                mostrarNotificacion('error', msg);
+            }
+        })
+        .catch(err => mostrarNotificacion('error', 'Error de conexión: ' + err.message))
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = original;
+        });
+    });
+
+    // ============================================================
+    // CREAR FICHA MANUAL (ACTIVO EXISTENTE)
     // ============================================================
     const inputActivo = document.getElementById('activoBuscarInput');
     const dropdownActivo = document.getElementById('activoDropdown');
@@ -535,25 +794,55 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
+            dropdownActivo.style.display = 'block';
+            dropdownActivo.innerHTML = '<div class="search-empty">Buscando activos...</div>';
+
             fetch(`/admin/activos?buscar=${encodeURIComponent(buscar)}`, {
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(r => r.json())
             .then(data => {
                 const activos = data.data || [];
                 if (activos.length === 0) {
-                    dropdownActivo.innerHTML = '<div class="list-group-item text-muted">No se encontraron activos</div>';
-                } else {
-                    dropdownActivo.innerHTML = activos.slice(0, 10).map(a => `
-                        <a href="#" class="list-group-item list-group-item-action" onclick="seleccionarActivoFicha(${a.id}, '${escapeHtml(a.serial)}', '${escapeHtml((a.modelo?.marca?.nombre || '') + ' ' + (a.modelo?.nombre || ''))}'); return false;">
-                            <strong>${escapeHtml(a.serial)}</strong>
-                            <small class="d-block text-muted">${escapeHtml(a.modelo?.marca?.nombre || '')} ${escapeHtml(a.modelo?.nombre || '')}</small>
-                        </a>
-                    `).join('');
+                    dropdownActivo.innerHTML = '<div class="search-empty">No se encontraron activos</div>';
+                    return;
                 }
-                dropdownActivo.style.display = 'block';
+
+                dropdownActivo.innerHTML = activos.slice(0, 10).map(a => {
+                    const serial   = a.serial || 'N/A';
+                    const marca    = a.modelo?.marca?.nombre || '';
+                    const modelo   = a.modelo?.nombre || '';
+                    const categoria= a.modelo?.categoria?.nombre || '';
+                    const estatus  = a.estatus?.descripcion || '';
+
+                    return `
+                        <div class="search-dropdown-item" data-id="${a.id}" data-serial="${escapeHtml(serial)}" data-equipo="${escapeHtml((marca + ' ' + modelo).trim())}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong style="color:#1e3c72;">${escapeHtml(serial)}</strong>
+                                    <div class="small text-muted">${escapeHtml(marca)} ${escapeHtml(modelo)}</div>
+                                    ${categoria ? `<div class="small text-muted">${escapeHtml(categoria)}</div>` : ''}
+                                </div>
+                                ${estatus ? `<span class="badge bg-info text-dark align-self-start">${escapeHtml(estatus)}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                dropdownActivo.querySelectorAll('.search-dropdown-item').forEach(el => {
+                    el.addEventListener('click', () => {
+                        window.seleccionarActivoFicha(
+                            parseInt(el.dataset.id, 10),
+                            el.dataset.serial,
+                            el.dataset.equipo
+                        );
+                    });
+                });
             })
-            .catch(err => console.error(err));
+            .catch(err => {
+                console.error(err);
+                dropdownActivo.innerHTML = '<div class="search-empty text-danger">Error al buscar activos</div>';
+            });
         }, 300));
     }
 
@@ -561,8 +850,10 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('fichaActivoId').value = id;
         document.getElementById('activoBuscarInput').value = `${serial} - ${equipo}`;
         dropdownActivo.style.display = 'none';
-        infoActivo.innerHTML = `✅ <strong>${escapeHtml(serial)}</strong> - ${escapeHtml(equipo)}
-            <button type="button" class="btn btn-sm btn-outline-danger float-end" onclick="window.limpiarActivoSeleccionado()">✕</button>`;
+        infoActivo.innerHTML = `
+            <span class="fw-medium">${escapeHtml(serial)}</span> - ${escapeHtml(equipo)}
+            <button type="button" class="btn btn-sm btn-outline-danger float-end" onclick="window.limpiarActivoSeleccionado()">✕</button>
+        `;
         infoActivo.style.display = 'block';
     };
 
@@ -604,7 +895,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ============================================================
-    // ✅ BUSCADOR DE TÉCNICOS CON CUPOS DISPONIBLES
+    // ✅ BUSCADOR DE TÉCNICOS (SOLO técnico / ingeniero) — modal Crear Ficha
     // ============================================================
     const tecnicoBuscarInput = document.getElementById('tecnicoBuscarInput');
     const tecnicoSearchResults = document.getElementById('tecnicoSearchResults');
@@ -622,23 +913,31 @@ document.addEventListener('DOMContentLoaded', function () {
             tecnicoSearchResults.innerHTML = '<div class="p-2 text-muted small">Buscando técnicos...</div>';
 
             fetch(`/admin/api/tecnicos?search=${encodeURIComponent(buscar)}`, {
-                headers: { 'Accept': 'application/json' }
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(r => r.json())
             .then(tecnicos => {
-                if (!tecnicos || tecnicos.length === 0) {
+                const rolesPermitidos = ['tecnico', 'técnico', 'ingeniero'];
+                const tecnicosFiltrados = (tecnicos || []).filter(t => {
+                    const rolNombre = (t.rol?.nombre || t.role?.nombre || t.rol_nombre || '').toLowerCase();
+                    if (!rolNombre) return true;
+                    return rolesPermitidos.includes(rolNombre);
+                });
+
+                if (tecnicosFiltrados.length === 0) {
                     tecnicoSearchResults.innerHTML = '<div class="p-2 text-muted small">No se encontraron técnicos</div>';
                     return;
                 }
 
                 tecnicoSearchResults.innerHTML = '';
 
-                tecnicos.forEach(t => {
+                tecnicosFiltrados.forEach(t => {
                     const trabajador = t.trabajador;
                     const nombreCompleto = trabajador
-                        ? `${trabajador.nombre} ${trabajador.apellido}`.trim()
+                        ? `${trabajador.nombre || ''} ${trabajador.apellido || ''}`.trim()
                         : t.usuario;
 
+                    const cedula = trabajador?.cedula || 'N/A';
                     const cupos = t.cupos_disponibles !== undefined ? t.cupos_disponibles : 5;
                     const disponible = cupos > 0;
 
@@ -650,7 +949,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <strong>${escapeHtml(nombreCompleto)}</strong><br>
-                                <small class="text-muted">C.I: ${escapeHtml(trabajador?.cedula || 'N/A')} · ${escapeHtml(t.usuario)}</small>
+                                <small class="text-muted">C.I: ${escapeHtml(cedula)} · ${escapeHtml(t.usuario)}</small>
                             </div>
                             <span class="badge ${disponible ? 'bg-success' : 'bg-danger'}">
                                 ${disponible ? cupos + ' cupo(s)' : 'Sin cupo'}
