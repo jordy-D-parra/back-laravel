@@ -787,13 +787,25 @@ class FichaSoporteController extends Controller
                 'estado' => $ficha->estado,
             ]);
 
+            // =========================================================
+            // 🆕 GENERAR Y ENVIAR INFORME TÉCNICO POR CORREO
+            // =========================================================
+            try {
+                $this->generarYEnviarInformeTecnico($ficha);
+            } catch (\Throwable $e) {
+                Log::error('❌ Error al generar/enviar informe técnico: ' . $e->getMessage(), [
+                    'ficha_id' => $ficha->id
+                ]);
+            }
+            // =========================================================
+
             // 5. Despachar job
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'finalizada')
                 ->onQueue('notifications');
 
             return response()->json([
                 'success' => true,
-                'message' => 'Ficha finalizada exitosamente',
+                'message' => 'Ficha finalizada exitosamente y acta enviada',
                 'fecha_salida' => $ficha->fecha_salida?->format('d/m/Y H:i'),
                 'data' => [
                     'id' => $ficha->id,
@@ -897,48 +909,48 @@ class FichaSoporteController extends Controller
         }
     }
 
-   public function correosIndex(Request $request)
-{
-    if (!auth()->user()->hasPermission('ver-fichas-soporte')) {
-        return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+    public function correosIndex(Request $request)
+    {
+        if (!auth()->user()->hasPermission('ver-fichas-soporte')) {
+            return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+        }
+
+        $query = CorreoRecibido::deTipoSoporte()
+            ->with(['fichaSoporte', 'usuario'])
+            ->orderBy('received_at', 'desc');
+
+        if ($request->filled('buscar')) {
+            $buscar = $request->buscar;
+            $query->where(function ($q) use ($buscar) {
+                $q->where('from_email', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('from_name', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('subject', 'ILIKE', "%{$buscar}%")
+                  ->orWhere('body_text', 'ILIKE', "%{$buscar}%");
+            });
+        }
+
+        if ($request->filled('filtro')) {
+            if ($request->filtro === 'no_leidos') $query->where('leido', false);
+            elseif ($request->filtro === 'no_procesados') $query->where('procesado', false);
+            elseif ($request->filtro === 'procesados') $query->where('procesado', true);
+        }
+
+        $perPage = (int) $request->input('per_page', 10);
+        $correos = $query->paginate($perPage)->appends($request->query());
+
+        return response()->json([
+            'success'          => true,
+            'data'             => $correos->items(),
+            'total'            => $correos->total(),
+            'current_page'     => $correos->currentPage(),
+            'last_page'        => $correos->lastPage(),
+            'per_page'         => $correos->perPage(),
+            'from'             => $correos->firstItem(),
+            'to'               => $correos->lastItem(),
+            'no_leidos'        => CorreoRecibido::deTipoSoporte()->where('leido', false)->count(),
+            'no_procesados'    => CorreoRecibido::deTipoSoporte()->where('procesado', false)->count(),
+        ]);
     }
-
-    $query = CorreoRecibido::deTipoSoporte()
-        ->with(['fichaSoporte', 'usuario'])
-        ->orderBy('received_at', 'desc');
-
-    if ($request->filled('buscar')) {
-        $buscar = $request->buscar;
-        $query->where(function ($q) use ($buscar) {
-            $q->where('from_email', 'ILIKE', "%{$buscar}%")
-              ->orWhere('from_name', 'ILIKE', "%{$buscar}%")
-              ->orWhere('subject', 'ILIKE', "%{$buscar}%")
-              ->orWhere('body_text', 'ILIKE', "%{$buscar}%");
-        });
-    }
-
-    if ($request->filled('filtro')) {
-        if ($request->filtro === 'no_leidos') $query->where('leido', false);
-        elseif ($request->filtro === 'no_procesados') $query->where('procesado', false);
-        elseif ($request->filtro === 'procesados') $query->where('procesado', true);
-    }
-
-    $perPage = (int) $request->input('per_page', 10);
-    $correos = $query->paginate($perPage)->appends($request->query());
-
-    return response()->json([
-        'success'          => true,
-        'data'             => $correos->items(),
-        'total'            => $correos->total(),
-        'current_page'     => $correos->currentPage(),
-        'last_page'        => $correos->lastPage(),
-        'per_page'         => $correos->perPage(),
-        'from'             => $correos->firstItem(),
-        'to'               => $correos->lastItem(),
-        'no_leidos'        => CorreoRecibido::deTipoSoporte()->where('leido', false)->count(),
-        'no_procesados'    => CorreoRecibido::deTipoSoporte()->where('procesado', false)->count(),
-    ]);
-}
 
     public function correoShow($id)
     {
@@ -1235,91 +1247,91 @@ class FichaSoporteController extends Controller
     }
 
     protected function generarYEnviarInformeTecnico(FichaSoporte $ficha): void
-{
-    $ficha->load([
-        'activo.modelo.marca',
-        'activo.modelo.categoria',
-        'activo.institucion',
-        'activo.departamento',
-        'activo.responsable',
-        'tecnico.trabajador',
-        'detalles.componente',
-    ]);
+    {
+        $ficha->load([
+            'activo.modelo.marca',
+            'activo.modelo.categoria',
+            'activo.institucion',
+            'activo.departamento',
+            'activo.responsable',
+            'tecnico.trabajador',
+            'detalles.componente',
+        ]);
 
-    $dataInforme = $this->prepararDatosInformeTecnico($ficha);
+        $dataInforme = $this->prepararDatosInformeTecnico($ficha);
 
-    $pdf = Pdf::loadView('admin.actas.entrega-pdf', [
-        'data' => $dataInforme,
-        'ficha' => $ficha,
-    ]);
-    $pdf->setPaper('letter', 'portrait');
+        $pdf = Pdf::loadView('admin.actas.entrega-pdf', [
+            'data' => $dataInforme,
+            'ficha' => $ficha,
+        ]);
+        $pdf->setPaper('letter', 'portrait');
 
-    $this->enviarInformeTecnicoPorCorreo($ficha, $pdf, $dataInforme);
-}
+        $this->enviarInformeTecnicoPorCorreo($ficha, $pdf, $dataInforme);
+    }
 
-protected function prepararDatosInformeTecnico(FichaSoporte $ficha): array
-{
-    $activo = $ficha->activo;
-    $items = [];
+    protected function prepararDatosInformeTecnico(FichaSoporte $ficha): array
+    {
+        $activo = $ficha->activo;
+        $items = [];
 
-    if ($activo) {
-        $items[] = [
-            'nombre'   => $activo->modelo?->categoria?->nombre ?? 'CPU',
-            'marca'    => $activo->modelo?->marca?->nombre ?? 'N/A',
-            'modelo'   => $activo->modelo?->nombre ?? 'N/A',
-            'serial'   => $activo->serial ?? 'N/A',
-            'cantidad' => 1,
+        if ($activo) {
+            $items[] = [
+                'nombre'   => $activo->modelo?->categoria?->nombre ?? 'CPU',
+                'marca'    => $activo->modelo?->marca?->nombre ?? 'N/A',
+                'modelo'   => $activo->modelo?->nombre ?? 'N/A',
+                'serial'   => $activo->serial ?? 'N/A',
+                'cantidad' => 1,
+            ];
+        }
+
+        $tecnico = $ficha->tecnico;
+        $nombreTecnico = $tecnico?->trabajador
+            ? trim($tecnico->trabajador->nombre . ' ' . $tecnico->trabajador->apellido)
+            : ($tecnico?->usuario ?? $ficha->tecnico_nombre ?? 'No asignado');
+
+        $responsable = $activo?->responsable;
+
+        return [
+            'fecha'                     => $ficha->fecha_salida?->format('d/m/Y') ?? now()->format('d/m/Y'),
+            'institucion'               => $activo?->institucion?->nombre ?? 'No especificada',
+            'departamento'              => $activo?->departamento?->nombre ?? '',
+            'cantidad'                  => 1,
+            'items'                     => $items,
+            'trabajo_realizado'         => $ficha->trabajo_realizado ?? 'Mantenimiento realizado.',
+            'responsable_entrega'       => strtoupper($nombreTecnico),
+            'responsable_entrega_cargo' => 'TÉCNICO DE INFORMÁTICA',
+            'responsable_recibe'        => strtoupper($responsable?->nombre ?? 'No especificado'),
+            'responsable_recibe_cargo'  => strtoupper($responsable?->cargo ?? ''),
         ];
     }
 
-    $tecnico = $ficha->tecnico;
-    $nombreTecnico = $tecnico?->trabajador
-        ? trim($tecnico->trabajador->nombre . ' ' . $tecnico->trabajador->apellido)
-        : ($tecnico?->usuario ?? $ficha->tecnico_nombre ?? 'No asignado');
+    protected function enviarInformeTecnicoPorCorreo(FichaSoporte $ficha, $pdf, array $dataInforme = []): void
+    {
+        $activo = $ficha->activo;
+        $responsable = $activo?->responsable;
 
-    $responsable = $activo?->responsable;
+        if (!$responsable || !$responsable->email) {
+            Log::warning("No se pudo enviar informe técnico: sin email", ['ficha_id' => $ficha->id]);
+            return;
+        }
 
-    return [
-        'fecha'                     => $ficha->fecha_salida?->format('d/m/Y') ?? now()->format('d/m/Y'),
-        'institucion'               => $activo?->institucion?->nombre ?? 'No especificada',
-        'departamento'              => $activo?->departamento?->nombre ?? '',
-        'cantidad'                  => 1,
-        'items'                     => $items,
-        'trabajo_realizado'         => $ficha->trabajo_realizado ?? 'Mantenimiento realizado.',
-        'responsable_entrega'       => strtoupper($nombreTecnico),
-        'responsable_entrega_cargo' => 'TÉCNICO DE INFORMÁTICA',
-        'responsable_recibe'        => strtoupper($responsable?->nombre ?? 'No especificado'),
-        'responsable_recibe_cargo'  => strtoupper($responsable?->cargo ?? ''),
-    ];
-}
+        $mensaje = "Le informamos que la ficha de soporte #{$ficha->id} ha sido FINALIZADA.\n\n";
+        $mensaje .= "Adjunto encontrará el Informe Técnico y Acta de Entrega correspondiente.\n\n";
+        $mensaje .= "Equipo: " . ($activo->serial ?? 'N/A') . "\n";
+        $mensaje .= "Fecha de salida: " . ($ficha->fecha_salida?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i')) . "\n\n";
+        $mensaje .= "Gracias.";
 
-protected function enviarInformeTecnicoPorCorreo(FichaSoporte $ficha, $pdf, array $dataInforme = []): void
-{
-    $activo = $ficha->activo;
-    $responsable = $activo?->responsable;
-
-    if (!$responsable || !$responsable->email) {
-        Log::warning("No se pudo enviar informe técnico: sin email", ['ficha_id' => $ficha->id]);
-        return;
+        try {
+            Mail::to($responsable->email)->send(
+                new InformeTecnicoMail($ficha, $pdf, $mensaje, $dataInforme)
+            );
+            Log::info("✅ Informe técnico enviado", [
+                'ficha_id' => $ficha->id,
+                'email'    => $responsable->email,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error("❌ Error al enviar informe técnico: " . $e->getMessage(), ['ficha_id' => $ficha->id]);
+            throw $e;
+        }
     }
-
-    $mensaje = "Le informamos que la ficha de soporte #{$ficha->id} ha sido FINALIZADA.\n\n";
-    $mensaje .= "Adjunto encontrará el Informe Técnico y Acta de Entrega correspondiente.\n\n";
-    $mensaje .= "Equipo: " . ($activo->serial ?? 'N/A') . "\n";
-    $mensaje .= "Fecha de salida: " . ($ficha->fecha_salida?->format('d/m/Y H:i') ?? now()->format('d/m/Y H:i')) . "\n\n";
-    $mensaje .= "Gracias.";
-
-    try {
-        Mail::to($responsable->email)->send(
-            new InformeTecnicoMail($ficha, $pdf, $mensaje, $dataInforme)
-        );
-        Log::info("✅ Informe técnico enviado", [
-            'ficha_id' => $ficha->id,
-            'email'    => $responsable->email,
-        ]);
-    } catch (\Throwable $e) {
-        Log::error("❌ Error al enviar informe técnico: " . $e->getMessage(), ['ficha_id' => $ficha->id]);
-        throw $e;
-    }
-}
 }

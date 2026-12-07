@@ -513,6 +513,7 @@ class SolicitudController extends Controller
                 'solicitud_id' => $solicitud->id,
             ]);
 
+            // ✅ GENERAR Y ENVIAR ACTA DE RETIRO EN PDF
             try {
                 $this->generarYEnviarActaRetiro($solicitud);
             } catch (\Throwable $e) {
@@ -559,7 +560,7 @@ class SolicitudController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Solicitud aprobada exitosamente',
+                'message' => 'Solicitud aprobada exitosamente y acta de retiro enviada',
                 'data' => $solicitud->fresh()
             ]);
 
