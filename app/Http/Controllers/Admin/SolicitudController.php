@@ -379,90 +379,96 @@ class SolicitudController extends Controller
         }
     }
 
-    public function update(Request $request, $id)
-    {
-        try {
-            $solicitud = Solicitud::findOrFail($id);
+ public function update(Request $request, $id)
+{
+    try {
+        $solicitud = Solicitud::findOrFail($id);
 
-            if ($solicitud->estado_solicitud !== 'pendiente') {
-                return response()->json(['success' => false, 'message' => 'Solo se pueden editar solicitudes pendientes'], 422);
-            }
+        if ($solicitud->estado_solicitud !== 'pendiente') {
+            return response()->json(['success' => false, 'message' => 'Solo se pueden editar solicitudes pendientes'], 422);
+        }
 
-            $validated = $request->validate([
-                'tipo_solicitante' => 'required|in:interno,externo',
-                'fecha_requerida' => 'required|date',
-                'fecha_fin_estimada' => 'required|date|after_or_equal:fecha_requerida',
-                'justificacion' => 'required|string|min:20|max:1000',
-                'prioridad' => 'required|in:baja,normal,alta,urgente',
-                'observaciones' => 'nullable|string|max:500',
-                'departamento_id' => 'nullable|exists:departamentos,id',
-                'institucion_id' => 'nullable|exists:instituciones,id',
-                'responsable_id' => 'required|exists:responsables,id',
-                'estado_id' => 'nullable|exists:estados,id',
-                'municipio_id' => 'nullable|exists:municipios,id',
-                'parroquia_id' => 'nullable|exists:parroquias,id',
-                'lugar_evento' => 'nullable|string|max:200',
-            ]);
+        $validated = $request->validate([
+            'prioridad'          => 'required|in:baja,normal,alta,urgente',
+            'fecha_requerida'    => 'required|date',
+            'fecha_fin_estimada' => 'required|date|after_or_equal:fecha_requerida',
+            'justificacion'      => 'required|string|min:20|max:1000',
+            'observaciones'      => 'nullable|string|max:500',
+            'tipo_solicitante'   => 'sometimes|in:interno,externo',
+            'departamento_id'    => 'nullable|exists:departamentos,id',
+            'institucion_id'     => 'nullable|exists:instituciones,id',
+            'responsable_id'     => 'sometimes|exists:responsables,id',
+            'estado_id'          => 'nullable|exists:estados,id',
+            'municipio_id'       => 'nullable|exists:municipios,id',
+            'parroquia_id'       => 'nullable|exists:parroquias,id',
+            'lugar_evento'       => 'nullable|string|max:200',
+            'estado_solicitud'   => 'sometimes|in:pendiente',
+        ]);
 
-            DB::transaction(function () use ($solicitud, $validated, $request) {
-                $solicitud->update([
-                    'tipo_solicitante' => $validated['tipo_solicitante'],
-                    'fecha_requerida' => $validated['fecha_requerida'],
-                    'fecha_fin_estimada' => $validated['fecha_fin_estimada'],
-                    'justificacion' => $validated['justificacion'],
-                    'prioridad' => $validated['prioridad'],
-                    'observaciones' => $validated['observaciones'] ?? null,
-                    'departamento_id' => $validated['departamento_id'] ?? null,
-                    'institucion_id' => $validated['institucion_id'] ?? null,
-                    'responsable_id' => $validated['responsable_id'],
-                    'estado_id' => $validated['estado_id'] ?? null,
-                    'municipio_id' => $validated['municipio_id'] ?? null,
-                    'parroquia_id' => $validated['parroquia_id'] ?? null,
-                    'lugar_evento' => $validated['lugar_evento'] ?? null,
-                ]);
+        DB::transaction(function () use ($solicitud, $validated, $request) {
 
-                $items = $request->input('items', []);
-                if (!empty($items) && is_array($items)) {
-                    $solicitud->detalles()->delete();
-                    foreach ($items as $item) {
-                        $descripcion = $item['item_descripcion'] ?? '';
-                        $cantidad = $item['cantidad'] ?? 0;
-                        if (!empty($descripcion) && $cantidad > 0) {
-                            DetalleSolicitud::create([
-                                'solicitud_id' => $solicitud->id,
-                                'tipo_item' => $item['tipo_item'] ?? 'activo',
-                                'cantidad_solicitada' => (int) $cantidad,
-                                'descripcion_personalizada' => $descripcion,
-                                'observaciones' => $item['observaciones'] ?? null,
-                            ]);
-                        }
+            // ✅ Solo sobrescribe si el campo vino; si no, conserva el valor actual
+            $solicitud->tipo_solicitante  = $validated['tipo_solicitante']  ?? $solicitud->tipo_solicitante;
+            $solicitud->responsable_id    = $validated['responsable_id']    ?? $solicitud->responsable_id;
+            $solicitud->departamento_id   = $validated['departamento_id']   ?? $solicitud->departamento_id;
+            $solicitud->institucion_id    = $validated['institucion_id']    ?? $solicitud->institucion_id;
+            $solicitud->estado_id         = $validated['estado_id']         ?? $solicitud->estado_id;
+            $solicitud->municipio_id      = $validated['municipio_id']      ?? $solicitud->municipio_id;
+            $solicitud->parroquia_id      = $validated['parroquia_id']      ?? $solicitud->parroquia_id;
+            $solicitud->lugar_evento      = $validated['lugar_evento']      ?? $solicitud->lugar_evento;
+
+            // Campos que el modal SÍ envía siempre
+            $solicitud->fecha_requerida    = $validated['fecha_requerida'];
+            $solicitud->fecha_fin_estimada = $validated['fecha_fin_estimada'];
+            $solicitud->justificacion      = $validated['justificacion'];
+            $solicitud->prioridad          = $validated['prioridad'];
+            $solicitud->observaciones      = $validated['observaciones'] ?? null;
+
+            $solicitud->save();
+
+            // Items (opcional, solo si vienen)
+            $items = $request->input('items', []);
+            if (!empty($items) && is_array($items)) {
+                $solicitud->detalles()->delete();
+                foreach ($items as $item) {
+                    $descripcion = $item['item_descripcion'] ?? '';
+                    $cantidad = $item['cantidad'] ?? 0;
+                    if (!empty($descripcion) && $cantidad > 0) {
+                        DetalleSolicitud::create([
+                            'solicitud_id'              => $solicitud->id,
+                            'tipo_item'                 => $item['tipo_item'] ?? 'activo',
+                            'cantidad_solicitada'       => (int) $cantidad,
+                            'descripcion_personalizada' => $descripcion,
+                            'observaciones'             => $item['observaciones'] ?? null,
+                        ]);
                     }
                 }
-            });
+            }
+        });
 
-            $solicitudActualizada = Solicitud::with([
-                'responsable', 'departamento', 'institucion', 'detalles',
-                'estado', 'municipio', 'parroquia'
-            ])->find($solicitud->id);
+        $solicitudActualizada = Solicitud::with([
+            'responsable', 'departamento', 'institucion', 'detalles',
+            'estado', 'municipio', 'parroquia'
+        ])->find($solicitud->id);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Solicitud actualizada exitosamente',
-                'data' => $solicitudActualizada
-            ]);
+        return response()->json([
+            'success' => true,
+            'message' => 'Solicitud actualizada exitosamente',
+            'data'    => $solicitudActualizada
+        ]);
 
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error de validación',
-                'errors' => $e->errors()
-            ], 422);
-        } catch (\Exception $e) {
-            Log::error('Error en update: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
-        }
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error de validación',
+            'errors'  => $e->errors()
+        ], 422);
+    } catch (\Exception $e) {
+
+        Log::error('Error en update: ' . $e->getMessage());
+        return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
     }
-
+}
     public function approve(Request $request, $id)
     {
         if (!auth()->user()->hasPermission('aprobar-solicitudes')) {
