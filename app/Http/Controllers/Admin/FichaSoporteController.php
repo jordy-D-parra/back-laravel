@@ -5,6 +5,7 @@
 namespace App\Http\Controllers\Admin;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Artisan; // ✅ Para limpiar jobs fallidos
 use App\Mail\InformeTecnicoMail;
 use App\Http\Controllers\Controller;
 use App\Jobs\EnviarNotificacionFichaSoporte;
@@ -36,7 +37,6 @@ class FichaSoporteController extends Controller
             abort(403, 'No tienes permiso para ver fichas de soporte');
         }
 
-        // ✅ SCOPE REUTILIZABLE
         $query = FichaSoporte::query()
             ->with([
                 'activo.modelo.marca',
@@ -61,7 +61,6 @@ class FichaSoporteController extends Controller
             ->orderBy('serial')
             ->get();
 
-        // ✅ SOLO técnicos e ingenieros (se excluye admin/super_admin)
         $tecnicos = Usuario::whereHas('rol', fn($q) =>
                 $q->whereIn('nombre', ['ingeniero', 'tecnico']))
             ->with('trabajador')
@@ -91,9 +90,7 @@ class FichaSoporteController extends Controller
     }
 
     // ============================================================
-    // BUSCAR TÉCNICOS (endpoint para el buscador del modal)
-    // GET /admin/api/tecnicos?search=...
-    // Solo devuelve usuarios con rol 'tecnico' o 'ingeniero'
+    // TECNICOS
     // ============================================================
     public function tecnicos(Request $request)
     {
@@ -128,7 +125,7 @@ class FichaSoporteController extends Controller
                 'usuario'          => $u->usuario,
                 'trabajador'       => $u->trabajador,
                 'rol'              => $u->rol ? ['nombre' => $u->rol->nombre] : null,
-                'cupos_disponibles'=> 5, // ajusta si tienes lógica real de cupos
+                'cupos_disponibles'=> 5,
             ];
         });
 
@@ -138,7 +135,6 @@ class FichaSoporteController extends Controller
     public function getTecnicosAsignados()
     {
         try {
-            // 1. Obtener todas las fichas de soporte que están en proceso y tienen un técnico asignado.
             $fichasEnProceso = FichaSoporte::with([
                 'activo.modelo.marca',
                 'activo.institucion',
@@ -149,7 +145,6 @@ class FichaSoporteController extends Controller
             ->orderBy('fecha_ingreso', 'asc')
             ->get();
 
-            // 2. Agrupar las fichas por el nombre del técnico.
             $tecnicosConEquipos = $fichasEnProceso->groupBy('tecnico_id')->map(function ($fichas, $tecnicoId) {
                 $tecnico = $fichas->first()->tecnico;
                 if (!$tecnico) {
@@ -197,9 +192,7 @@ class FichaSoporteController extends Controller
     }
 
     // ============================================================
-    // STORE - Crear ficha manual
-    // ✅ Valida límite semanal de 5 reparaciones por técnico
-    // ✅ Resuelve y persiste tecnico_nombre
+    // STORE
     // ============================================================
     public function store(Request $request)
     {
@@ -218,7 +211,6 @@ class FichaSoporteController extends Controller
                 'fecha_requerida_entrega' => 'nullable|date|after_or_equal:today',
             ]);
 
-            // ✅ REGLA DE NEGOCIO: máximo 5 reparaciones semanales por técnico
             if (!empty($validated['tecnico_id'])) {
                 $validacion = $this->validarLimiteSemanalTecnico((int) $validated['tecnico_id']);
                 if (!$validacion['permitido']) {
@@ -229,7 +221,6 @@ class FichaSoporteController extends Controller
                 }
             }
 
-            // ✅ Si viene técnico pero no nombre, resolverlo automáticamente
             $tecnicoNombre = $validated['tecnico_nombre'] ?? null;
             if (!empty($validated['tecnico_id']) && empty($tecnicoNombre)) {
                 $tecnicoNombre = $this->resolverNombreTecnico((int) $validated['tecnico_id']);
@@ -251,7 +242,6 @@ class FichaSoporteController extends Controller
                 'origen' => 'manual',
             ]);
 
-            // Cambiar estatus del activo
             $estatusReparacion = Estatus::where('descripcion', 'En reparación')->first();
             if ($estatusReparacion) {
                 Activo::where('id', $validated['activo_id'])
@@ -260,7 +250,6 @@ class FichaSoporteController extends Controller
 
             DB::commit();
 
-            // ✅ Despachar Job
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'creada')
                 ->onQueue('notifications');
 
@@ -289,12 +278,7 @@ class FichaSoporteController extends Controller
     }
 
     // ============================================================
-    // 🆕 STORE DESDE ACTIVO
-    // Crea ficha cuando el usuario cambia el estatus de un activo
-    // a "En reparación" (o similar) desde el Inventario.
-    //
-    // Se dispara desde admin-inventario.js cuando
-    // ActivoController@update devuelve `soporte.debe_ofrecer_ficha = true`.
+    // STORE DESDE ACTIVO
     // ============================================================
     public function storeDesdeActivo(Request $request)
     {
@@ -311,7 +295,6 @@ class FichaSoporteController extends Controller
                 'forzar'                  => 'nullable|boolean',
             ]);
 
-            // ✅ REGLA DE NEGOCIO: máximo 5 reparaciones semanales por técnico
             if (!empty($validated['tecnico_id'])) {
                 $validacion = $this->validarLimiteSemanalTecnico((int) $validated['tecnico_id']);
                 if (!$validacion['permitido']) {
@@ -322,13 +305,11 @@ class FichaSoporteController extends Controller
                 }
             }
 
-            // ✅ Resolver nombre del técnico si no viene
             $tecnicoNombre = null;
             if (!empty($validated['tecnico_id'])) {
                 $tecnicoNombre = $this->resolverNombreTecnico((int) $validated['tecnico_id']);
             }
 
-            // ✅ Verificar ficha abierta existente (salvo que se fuerce)
             $estadosAbiertos = config('soporte.estados_ficha_abierta', ['en_proceso', 'aceptada', 'rechazada']);
             $fichaExistente = FichaSoporte::where('activo_id', $validated['activo_id'])
                 ->whereIn('estado', $estadosAbiertos)
@@ -363,12 +344,11 @@ class FichaSoporteController extends Controller
                 'fecha_requerida_entrega'   => $validated['fecha_requerida_entrega'] ?? null,
                 'diagnostico'               => $validated['diagnostico'],
                 'estado'                    => 'en_proceso',
-                'origen'                    => 'estatus_activo', // 🆕 distingue este flujo
+                'origen'                    => 'estatus_activo',
             ]);
 
             DB::commit();
 
-            // ✅ Despachar Job (igual que store manual)
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'creada')
                 ->onQueue('notifications');
 
@@ -409,8 +389,6 @@ class FichaSoporteController extends Controller
 
     // ============================================================
     // STORE EQUIPO EXTERNO
-    // ✅ Valida límite semanal de 5 reparaciones por técnico
-    // ✅ Resuelve y persiste tecnico_nombre
     // ============================================================
     public function storeEquipoExterno(Request $request)
     {
@@ -420,7 +398,6 @@ class FichaSoporteController extends Controller
 
         try {
             $validated = $request->validate([
-                // Datos del activo
                 'serial' => 'required|string|max:100|unique:activos,serial',
                 'marca' => 'required|string|max:100',
                 'modelo_nombre' => 'required|string|max:100',
@@ -430,8 +407,6 @@ class FichaSoporteController extends Controller
                 'ubicacion' => 'nullable|string|max:100',
                 'fecha_adquisicion' => 'nullable|date',
                 'observaciones' => 'nullable|string',
-
-                // Datos de la ficha
                 'tecnico_id' => 'nullable|exists:usuarios,id',
                 'tecnico_nombre' => 'nullable|string|max:150',
                 'usuario_reporta_nombre' => 'required|string|max:150',
@@ -439,7 +414,6 @@ class FichaSoporteController extends Controller
                 'observaciones_ficha' => 'nullable|string',
             ]);
 
-            // ✅ REGLA DE NEGOCIO: máximo 5 reparaciones semanales por técnico
             if (!empty($validated['tecnico_id'])) {
                 $validacion = $this->validarLimiteSemanalTecnico((int) $validated['tecnico_id']);
                 if (!$validacion['permitido']) {
@@ -450,7 +424,6 @@ class FichaSoporteController extends Controller
                 }
             }
 
-            // ✅ Resolver nombre del técnico si no viene
             $tecnicoNombre = $validated['tecnico_nombre'] ?? null;
             if (!empty($validated['tecnico_id']) && empty($tecnicoNombre)) {
                 $tecnicoNombre = $this->resolverNombreTecnico((int) $validated['tecnico_id']);
@@ -458,13 +431,11 @@ class FichaSoporteController extends Controller
 
             DB::beginTransaction();
 
-            // 1. Crear marca si no existe
             $marca = Marca::firstOrCreate(
                 ['nombre' => $validated['marca']],
                 ['activo' => true]
             );
 
-            // 2. Crear modelo si no existe
             $modelo = Modelo::firstOrCreate(
                 [
                     'marca_id' => $marca->id,
@@ -476,7 +447,6 @@ class FichaSoporteController extends Controller
                 ]
             );
 
-            // 3. Crear activo con estatus "En reparación"
             $estatusReparacion = Estatus::where('descripcion', 'En reparación')->first();
 
             $activo = Activo::create([
@@ -490,7 +460,6 @@ class FichaSoporteController extends Controller
                 'observaciones' => $validated['observaciones'] ?? null,
             ]);
 
-            // 4. Crear ficha de soporte
             $ficha = FichaSoporte::create([
                 'activo_id' => $activo->id,
                 'tecnico_id' => $validated['tecnico_id'] ?? null,
@@ -506,7 +475,6 @@ class FichaSoporteController extends Controller
 
             DB::commit();
 
-            // Despachar job de notificación
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'creada')
                 ->onQueue('notifications');
 
@@ -684,7 +652,6 @@ class FichaSoporteController extends Controller
                 'motivo_rechazo' => $validated['motivo_rechazo'],
             ]);
 
-            // Liberar activo
             $activo = Activo::find($ficha->activo_id);
             if ($activo) {
                 $estatusDisponible = Estatus::where('descripcion', 'Disponible')->first();
@@ -715,8 +682,8 @@ class FichaSoporteController extends Controller
         }
     }
 
-       // ============================================================
-    // CLOSE - Finalizar ficha
+    // ============================================================
+    // CLOSE - Finalizar ficha (CORREGIDO Y SINCRONO)
     // ============================================================
     public function close(Request $request, $id)
     {
@@ -745,7 +712,6 @@ class FichaSoporteController extends Controller
 
             DB::beginTransaction();
 
-            // 1. Actualizar detalles de componentes
             if (isset($validated['detalles']) && is_array($validated['detalles'])) {
                 foreach ($validated['detalles'] as $detalleId => $det) {
                     if (isset($det['estado_salida'])) {
@@ -757,7 +723,6 @@ class FichaSoporteController extends Controller
                 }
             }
 
-            // 2. Cerrar la ficha con fecha_salida explícita
             $fechaSalida = now();
 
             $ficha->update([
@@ -767,7 +732,6 @@ class FichaSoporteController extends Controller
                 'estado' => 'finalizado',
             ]);
 
-            // 3. Liberar el activo
             $activo = Activo::find($ficha->activo_id);
             if ($activo) {
                 $estatusDisponible = Estatus::where('descripcion', 'Disponible')->first();
@@ -778,7 +742,6 @@ class FichaSoporteController extends Controller
 
             DB::commit();
 
-            // 4. Refrescar y verificar
             $ficha->refresh();
 
             Log::info('✅ [close] Ficha cerrada', [
@@ -791,19 +754,28 @@ class FichaSoporteController extends Controller
             // 🆕 GENERAR Y ENVIAR INFORME TÉCNICO POR CORREO (SÍNCRONO)
             // =========================================================
             try {
-                // Aquí forzamos el envío inmediato, no como un Job.
                 $this->generarYEnviarInformeTecnico($ficha);
             } catch (\Throwable $e) {
                 Log::error('❌ Error al generar/enviar informe técnico (síncrono): ' . $e->getMessage(), [
                     'ficha_id' => $ficha->id
                 ]);
-                // Opcional: Podrías retornar un mensaje de advertencia, pero la ficha ya se cerró.
             }
             // =========================================================
 
-            // 5. Despachar job (este Job es solo para la campanita/notificación web, no para el acta)
+            // 5. Despachar job (solo para notificaciones internas)
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'finalizada')
                 ->onQueue('notifications');
+
+            // =========================================================
+            // ✅ LIMPIAR JOBS FALLIDOS
+            // =========================================================
+            try {
+                Artisan::call('queue:flush');
+                Log::info('🧹 Cola de jobs fallidos limpiada después de cerrar ficha.');
+            } catch (\Throwable $e) {
+                Log::warning('No se pudo limpiar la cola de jobs: ' . $e->getMessage());
+            }
+            // =========================================================
 
             return response()->json([
                 'success' => true,
@@ -849,7 +821,6 @@ class FichaSoporteController extends Controller
             $ficha = FichaSoporte::findOrFail($id);
             $estabaEnProceso = in_array($ficha->estado, ['en_proceso', 'aceptada']);
 
-            // ✅ Despachar Job ANTES de eliminar (para que pueda leer la ficha)
             if ($estabaEnProceso) {
                 EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'eliminada')
                     ->onQueue('notifications');
@@ -888,7 +859,6 @@ class FichaSoporteController extends Controller
             $ficha = FichaSoporte::with('detalles.componente')->findOrFail($id);
 
             if ($ficha->detalles->isEmpty()) {
-                // Crear detalles por defecto si no existen
                 $componentes = Componente::where('activo_id', $ficha->activo_id)->get();
 
                 if ($componentes->isNotEmpty()) {
@@ -911,6 +881,9 @@ class FichaSoporteController extends Controller
         }
     }
 
+    // ============================================================
+    // CORREOS INDEX
+    // ============================================================
     public function correosIndex(Request $request)
     {
         if (!auth()->user()->hasPermission('ver-fichas-soporte')) {
@@ -1010,9 +983,7 @@ class FichaSoporteController extends Controller
     }
 
     // ============================================================
-    // CONVERTIR CORREO EN FICHA (Wizard)
-    // ✅ Valida límite semanal de 5 reparaciones por técnico
-    // ✅ Resuelve y persiste tecnico_nombre
+    // CONVERTIR CORREO EN FICHA
     // ============================================================
     public function correoConvertir(Request $request, $id)
     {
@@ -1043,7 +1014,6 @@ class FichaSoporteController extends Controller
             $validated = $request->validate([
                 'tipo_equipo' => 'required|in:existente,nuevo',
                 'activo_id' => 'required_if:tipo_equipo,existente|nullable|exists:activos,id',
-
                 'nuevo_equipo' => 'required_if:tipo_equipo,nuevo|nullable|array',
                 'nuevo_equipo.serial' => 'required_if:tipo_equipo,nuevo|nullable|string|max:100|unique:activos,serial',
                 'nuevo_equipo.marca' => 'required_if:tipo_equipo,nuevo|nullable|string|max:100',
@@ -1054,19 +1024,15 @@ class FichaSoporteController extends Controller
                 'nuevo_equipo.responsable_id' => 'required_if:tipo_equipo,nuevo|nullable|exists:responsables,id',
                 'nuevo_equipo.ubicacion' => 'nullable|string|max:100',
                 'nuevo_equipo.fecha_adquisicion' => 'nullable|date',
-
                 'tecnico_id' => 'nullable|exists:usuarios,id',
                 'tecnico_nombre' => 'nullable|string|max:150',
                 'usuario_reporta_nombre' => 'required|string|max:150',
                 'diagnostico' => 'required|string|min:10',
                 'observaciones' => 'nullable|string',
                 'fecha_requerida_entrega' => 'required|date|after_or_equal:' . $hoy,
-
-                // ✅ NUEVO: estado inicial
                 'estado_inicial' => 'nullable|in:en_proceso,aceptada,rechazada',
             ]);
 
-            // ✅ REGLA DE NEGOCIO: máximo 5 reparaciones semanales por técnico
             if (!empty($validated['tecnico_id'])) {
                 $validacion = $this->validarLimiteSemanalTecnico((int) $validated['tecnico_id']);
                 if (!$validacion['permitido']) {
@@ -1077,7 +1043,6 @@ class FichaSoporteController extends Controller
                 }
             }
 
-            // ✅ Resolver nombre del técnico si no viene
             $tecnicoNombre = $validated['tecnico_nombre'] ?? null;
             if (!empty($validated['tecnico_id']) && empty($tecnicoNombre)) {
                 $tecnicoNombre = $this->resolverNombreTecnico((int) $validated['tecnico_id']);
@@ -1146,7 +1111,6 @@ class FichaSoporteController extends Controller
 
             DB::commit();
 
-            // ✅ Determinar el evento correcto según el estado inicial
             $eventoNotificacion = match($estadoInicial) {
                 'aceptada' => 'aceptada',
                 'rechazada' => 'rechazada',
@@ -1207,14 +1171,12 @@ class FichaSoporteController extends Controller
 
     // ============================================================
     // HELPER: Validar límite semanal de reparaciones por técnico
-    // Regla: máximo 5 fichas activas por semana (lunes a domingo)
     // ============================================================
     private function validarLimiteSemanalTecnico(int $tecnicoId): array
     {
-        $inicioSemana = now()->startOfWeek();  // Lunes
-        $finSemana    = now()->endOfWeek();    // Domingo
+        $inicioSemana = now()->startOfWeek();
+        $finSemana    = now()->endOfWeek();
 
-        // Contar fichas activas asignadas al técnico en la semana actual
         $fichasActivasSemana = FichaSoporte::where('tecnico_id', $tecnicoId)
             ->whereIn('estado', ['en_proceso', 'aceptada'])
             ->whereBetween('fecha_ingreso', [$inicioSemana, $finSemana])
@@ -1248,6 +1210,9 @@ class FichaSoporteController extends Controller
         ];
     }
 
+    // ============================================================
+    // GENERAR Y ENVIAR INFORME TÉCNICO (SÍNCRONO)
+    // ============================================================
     protected function generarYEnviarInformeTecnico(FichaSoporte $ficha): void
     {
         $ficha->load([
