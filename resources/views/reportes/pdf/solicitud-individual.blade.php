@@ -6,302 +6,312 @@
     <style>
         @page {
             size: letter portrait;
-            margin: 12mm 12mm 15mm 12mm;
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'DejaVu Sans', 'Times New Roman', serif;
-            font-size: 9.5pt;
-            color: #1a1a1a;
-            line-height: 1.35;
+            margin: 1.8cm 2cm 2.2cm 2cm;
         }
 
-        /* ============ HEADER ============ */
-        .pdf-header {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
+            font-size: 9.2pt;
+            color: #1f2937;
+            line-height: 1.45;
+            background: #ffffff;
+        }
+
+        /* ============ HEADER INSTITUCIONAL ============ */
+        .doc-header {
+            width: 100%;
+            border-bottom: 1.5px solid #c98a8e;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+
+        .doc-header-table {
             width: 100%;
             border-collapse: collapse;
-            border-bottom: 2.5px solid #1e3c72;
-            margin-bottom: 12px;
         }
-        .pdf-header td {
+
+        .doc-header-table td {
             vertical-align: middle;
-            padding-bottom: 6px;
         }
-        .pdf-header .td-logo { width: 90px; text-align: center; }
-        .pdf-header .td-logo img { height: 48px; width: auto; }
-        .pdf-header .td-logo .logo-label {
-            display: block;
-            font-size: 5.5pt;
-            font-weight: bold;
-            color: #1e3c72;
-            text-transform: uppercase;
-            margin-top: 1px;
-            line-height: 1.05;
+
+        .header-logos {
+            width: 80%;
         }
-        .pdf-header .td-center { text-align: center; padding: 0 8px; }
-        .pdf-header .titulo-pais {
-            font-size: 8.5pt;
-            font-weight: bold;
-            color: #1e3c72;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
+
+        .header-logos img {
+            max-height: 60px;
+            width: auto;
+            vertical-align: middle;
+            margin-right: 100px;
+            margin-left: 100px;
         }
-        .pdf-header .titulo-gobierno {
-            font-size: 10pt;
-            font-weight: bold;
-            color: #1e3c72;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .pdf-header .titulo-depto {
+
+        .header-org {
+            width: 42%;
+            border-left: 1px solid #d1d5db;
+            padding-left: 12px;
             font-size: 8pt;
-            font-weight: bold;
-            color: #1e3c72;
-            text-transform: uppercase;
+            line-height: 1.3;
+            color: #4b5563;
         }
-        .pdf-header .titulo-reporte {
+
+        .header-org strong {
+            color: #111827;
+            font-size: 8.3pt;
+        }
+
+        /* ============ FECHA Y TÍTULO ============ */
+        .date-line {
+            text-align: right;
+            font-size: 9.2pt;
+            color: #374151;
+            margin-bottom: 14px;
+        }
+
+        .title-block {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .title-block h1 {
+            display: inline-block;
             font-size: 11pt;
             font-weight: bold;
-            color: #1e3c72;
             text-transform: uppercase;
-            letter-spacing: 1.5px;
-            padding: 3px 18px;
-            border-top: 1.5px solid #1e3c72;
-            border-bottom: 1.5px solid #1e3c72;
-            display: inline-block;
-            margin-top: 6px;
+            text-decoration: underline;
+            letter-spacing: 0.4px;
+            color: #111827;
         }
 
-        /* ============ META ============ */
-        .pdf-meta {
+        .title-code {
+            font-size: 8.5pt;
+            color: #4b5563;
+            margin-top: 3px;
+        }
+
+        /* ============ BARRA DE CONTROL DEL DOCUMENTO ============ */
+        .doc-meta-bar {
             width: 100%;
             border-collapse: collapse;
-            font-size: 8pt;
-            color: #475569;
-            margin-bottom: 10px;
+            border-top: 1px solid #d1d5db;
+            border-bottom: 1px solid #d1d5db;
+            background-color: #f9fafb;
+            font-size: 7.6pt;
+            color: #4b5563;
+            margin-bottom: 14px;
         }
-        .pdf-meta td { padding: 2px 0; vertical-align: top; }
-        .pdf-meta .td-right { text-align: right; }
-        .pdf-meta strong { color: #1e3c72; }
 
-        /* ============ HERO ============ */
-        .hero-card {
-            background: #f8fafc;
-            border-left: 4px solid #1e3c72;
-            border-radius: 6px;
-            padding: 12px 16px;
-            margin-bottom: 12px;
+        .doc-meta-bar td {
+            padding: 4px 8px;
+            vertical-align: top;
         }
-        .hero-table { width: 100%; border-collapse: collapse; }
-        .hero-table td { vertical-align: middle; }
-        .hero-codigo {
-            font-size: 16pt;
-            font-weight: bold;
-            color: #1e3c72;
-            letter-spacing: 0.5px;
+
+        .doc-meta-bar .right {
+            text-align: right;
         }
-        .hero-desc {
-            font-size: 9pt;
-            color: #64748b;
-            margin-top: 2px;
-        }
-        .hero-badges { text-align: right; }
-        .badge-estado {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 7.5pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            color: #ffffff;
-            margin-left: 4px;
+
+        .doc-meta-bar strong {
+            color: #1f2937;
         }
 
         /* ============ SECCIONES ============ */
-        .pdf-section-title {
-            font-size: 9.5pt;
+        .section-heading {
+            font-size: 8.8pt;
             font-weight: bold;
-            color: #1e3c72;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border-bottom: 1.5px solid #1e3c72;
+            color: #111827;
+            border-bottom: 1px solid #9ca3af;
             padding-bottom: 3px;
-            margin: 14px 0 8px 0;
+            margin-top: 14px;
+            margin-bottom: 8px;
+            page-break-after: avoid;
         }
 
-        /* ============ DATA GRID ============ */
+        /* ============ TABLAS DE DATOS ============ */
+        .info-grid {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 8.6pt;
+            margin-bottom: 4px;
+            page-break-inside: avoid;
+        }
+
+        .info-grid td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 8px;
+            vertical-align: top;
+        }
+
+        .info-grid .field-label {
+            width: 21%;
+            font-size: 7.4pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #374151;
+            background-color: #f3f4f6;
+        }
+
+        .info-grid .field-value {
+            width: 29%;
+            color: #111827;
+        }
+
+        .info-grid .muted {
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 1.5px 7px;
+            border-radius: 3px;
+            font-size: 7.2pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        /* ============ TABLA DE ÍTEMS ============ */
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
-        }
-        .data-table td {
-            padding: 6px 10px;
-            border: 1px solid #e9ecef;
-            vertical-align: top;
-        }
-        .data-table .label {
-            font-size: 7pt;
-            font-weight: bold;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            width: 22%;
-            background: #f8fafc;
-        }
-        .data-table .value {
-            font-weight: 500;
-            color: #1a1a1a;
-        }
-        .data-table .value.muted {
-            color: #94a3b8;
-            font-style: italic;
-            font-weight: normal;
-        }
-
-        /* ============ TABLA ITEMS ============ */
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 8.5pt;
+            font-size: 8.4pt;
             margin-top: 4px;
         }
-        .items-table thead th {
-            background: #1e3c72;
-            color: #ffffff;
-            padding: 6px 8px;
+
+        .data-table thead {
+            display: table-header-group;
+        }
+
+        .data-table tr {
+            page-break-inside: avoid;
+        }
+
+        .data-table th {
+            background-color: #e5e7eb;
+            color: #111827;
+            font-size: 7.3pt;
+            font-weight: bold;
+            text-transform: uppercase;
             text-align: left;
-            font-size: 7pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            border: 1px solid #1e3c72;
-        }
-        .items-table tbody td {
             padding: 6px 8px;
-            border: 1px solid #e9ecef;
+            border: 1px solid #9ca3af;
+        }
+
+        .data-table td {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
             vertical-align: top;
-        }
-        .items-table tbody tr:nth-child(even) {
-            background: #f8fafc;
-        }
-        .items-table .text-center { text-align: center; }
-
-        .item-badge {
-            display: inline-block;
-            padding: 1.5px 7px;
-            border-radius: 10px;
-            font-size: 6.5pt;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 0.2px;
-            white-space: nowrap;
-            background: #eff6ff;
-            color: #1e40af;
-            border: 1px solid #3b82f6;
-        }
-        .item-badge.componente {
-            background: #f5f3ff;
-            color: #5b21b6;
-            border-color: #8b5cf6;
+            color: #111827;
         }
 
-        .cantidad-badge {
-            display: inline-block;
-            min-width: 24px;
-            padding: 2px 8px;
-            border-radius: 8px;
-            background: #f1f5f9;
-            color: #334155;
-            font-weight: bold;
-            font-size: 8pt;
-            border: 1px solid #e2e8f0;
+        .data-table .center {
             text-align: center;
         }
 
-        /* ============ OBSERVACIONES ============ */
-        .observaciones-box {
-            background: #fffbeb;
-            border-left: 4px solid #f59e0b;
-            border-radius: 4px;
-            padding: 10px 14px;
-            font-size: 9pt;
-            color: #334155;
-            line-height: 1.5;
-            white-space: pre-wrap;
-            word-break: break-word;
-            min-height: 40px;
-        }
-        .observaciones-box.vacio {
-            background: #f8fafc;
-            border-left-color: #cbd5e1;
-            color: #94a3b8;
-            font-style: italic;
+        .kind-pill {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 6.9pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid #9ca3af;
+            border-radius: 2px;
+            background-color: #f9fafb;
+            color: #374151;
         }
 
-        .justificacion-box {
-            background: #f8fafc;
-            border-left: 4px solid #1e3c72;
-            border-radius: 4px;
-            padding: 10px 14px;
-            font-size: 9pt;
-            color: #334155;
-            line-height: 1.5;
-            white-space: pre-wrap;
+        /* ============ PÁRRAFOS / NOTAS ============ */
+        .text-block {
+            border: 1px solid #cbd5e1;
+            background-color: #fcfcfd;
+            padding: 8px 10px;
+            font-size: 8.6pt;
+            color: #1f2937;
+            line-height: 1.45;
+            white-space: pre-line;
             word-break: break-word;
+            page-break-inside: avoid;
+        }
+
+        .text-block.empty {
+            color: #6b7280;
+            font-style: italic;
         }
 
         /* ============ FIRMAS ============ */
-        .firmas-table {
+        .signatures-section {
+            margin-top: 22px;
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 40px;
-        }
-        .firmas-table td {
-            width: 50%;
-            text-align: center;
-            vertical-align: bottom;
-            padding: 0 30px;
-        }
-        .firmas-table .linea {
-            border-top: 1.3px solid #000;
-            width: 100%;
-            height: 1px;
-            margin-bottom: 4px;
-        }
-        .firmas-table .nombre {
-            font-weight: bold;
-            font-size: 8.5pt;
-            color: #1e3c72;
-            text-transform: uppercase;
-        }
-        .firmas-table .cargo {
-            font-size: 7pt;
-            color: #555;
-            text-transform: uppercase;
-            margin-top: 1px;
-        }
-        .firmas-table .rol {
-            font-size: 7pt;
-            font-weight: bold;
-            color: #1e3c72;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-top: 2px;
+            page-break-inside: avoid;
         }
 
-        /* ============ FOOTER ============ */
-        .pdf-footer {
-            position: fixed;
-            bottom: -8mm;
-            left: 0;
-            right: 0;
+        .signatures-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .signatures-table th {
+            width: 50%;
+            background-color: #e5e7eb;
+            color: #111827;
+            border: 1px solid #6b7280;
+            padding: 6px 8px;
+            font-size: 8pt;
+            font-weight: bold;
+            text-transform: uppercase;
             text-align: center;
+        }
+
+        .signatures-table td {
+            border: 1px solid #6b7280;
+            padding: 46px 10px 8px 10px;
+            text-align: center;
+            vertical-align: bottom;
+            font-size: 8pt;
+            line-height: 1.35;
+        }
+
+        .signer-name {
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #111827;
+        }
+
+        .signer-role {
+            font-size: 7.5pt;
+            text-transform: uppercase;
+            color: #4b5563;
+            margin-top: 1px;
+        }
+
+        /* ============ PIE DE PÁGINA ============ */
+        .doc-footer {
+            margin-top: 20px;
+            padding-top: 8px;
+            border-top: 1px solid #d1d5db;
+            text-align: center;
+            font-size: 7.3pt;
+            line-height: 1.35;
+            color: #6b7280;
+            page-break-inside: avoid;
+        }
+
+        .doc-footer strong {
+            color: #374151;
+        }
+
+        .doc-footer-code {
             font-size: 6.5pt;
-            color: #94a3b8;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 3px;
+            color: #9ca3af;
+            margin-top: 2px;
         }
 
         /* ============ BOTONES (solo en pantalla) ============ */
@@ -360,83 +370,32 @@
 </head>
 <body>
 
-    {{-- ============ BOTONES FLOTANTES ============ --}}
-    <button class="btn-print" onclick="window.print()">
-        <svg viewBox="0 0 24 24">
-            <polyline points="6 9 6 2 18 2 18 9"/>
-            <path d="M18 9H6"/>
-            <rect x="4" y="12" width="16" height="10" rx="1"/>
-            <line x1="8" y1="17" x2="16" y2="17"/>
-        </svg>
-        Imprimir / Guardar
-    </button>
-    <button class="btn-cerrar" onclick="window.close()">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-        </svg>
-        Cerrar
-    </button>
+  
 
-    {{-- ============ HEADER ============ --}}
-    <table class="pdf-header">
-        <tr>
-            <td class="td-logo">
-                @if(file_exists(public_path('images/gobierno.jpeg')))
-                    <img src="{{ public_path('images/gobierno.jpeg') }}" alt="Gobierno">
-                @endif
-                <span class="logo-label">Gobierno<br>Bolivariano</span>
-            </td>
-            <td class="td-center">
-                <div class="titulo-pais">Republica Bolivariana de Venezuela</div>
-                <div class="titulo-gobierno">Gobernacion del Estado Yaracuy</div>
-                <div class="titulo-depto">Direccion de Informatica</div>
-                <div class="titulo-reporte">Ficha Tecnica de Solicitud</div>
-            </td>
-            <td class="td-logo">
-                @if(file_exists(public_path('images/escudo-yaracuy.jpeg')))
-                    <img src="{{ public_path('images/escudo-yaracuy.jpeg') }}" alt="Escudo">
-                @endif
-                <span class="logo-label">Gobernacion<br>del Estado Yaracuy</span>
-            </td>
-        </tr>
-    </table>
-
-    {{-- ============ META ============ --}}
     @php
         $codigoSol = 'SOL-' . str_pad($record->id, 6, '0', STR_PAD_LEFT);
-    @endphp
-    <table class="pdf-meta">
-        <tr>
-            <td><strong>Documento:</strong> FICHA-SOL-{{ str_pad($record->id, 6, '0', STR_PAD_LEFT) }}</td>
-            <td class="td-right"><strong>Generado:</strong> {{ now()->format('d/m/Y H:i') }}</td>
-        </tr>
-        <tr>
-            <td><strong>Generado por:</strong> {{ auth()->user()->nombre_completo ?? auth()->user()->usuario ?? 'Sistema' }}</td>
-            <td class="td-right"><strong>Hash:</strong> {{ strtoupper(substr(sha1($record->id . '|' . $codigoSol . '|' . now()->timestamp), 0, 10)) }}</td>
-        </tr>
-    </table>
+        $fechaBase = !empty($record->fecha_solicitud)
+            ? \Carbon\Carbon::parse($record->fecha_solicitud)->locale('es')
+            : now()->locale('es');
 
-    {{-- ============ HERO ============ --}}
-    @php
         $estado = strtolower($record->estado_solicitud ?? 'pendiente');
         $prioridad = strtolower($record->prioridad ?? 'normal');
 
         $colorEstado = match($estado) {
-            'pendiente' => '#f59e0b',
-            'aprobada'  => '#10b981',
-            'rechazada' => '#ef4444',
-            'cancelada' => '#64748b',
-            'entregada' => '#3b82f6',
-            default     => '#1e3c72',
+            'pendiente' => '#92400e',
+            'aprobada'  => '#166534',
+            'rechazada' => '#991b1b',
+            'cancelada' => '#4b5563',
+            'entregada' => '#1e40af',
+            default     => '#1f2937',
         };
 
         $colorPrioridad = match($prioridad) {
-            'urgente' => '#ef4444',
-            'alta'    => '#f97316',
-            'normal'  => '#10b981',
-            'baja'    => '#64748b',
-            default   => '#64748b',
+            'urgente' => '#991b1b',
+            'alta'    => '#c2410c',
+            'normal'  => '#166534',
+            'baja'    => '#4b5563',
+            default   => '#4b5563',
         };
 
         $nombreEntidad = 'No especificada';
@@ -447,33 +406,7 @@
         }
 
         $tipoSolicitante = $record->tipo_solicitante === 'interno' ? 'Interno' : 'Externo';
-    @endphp
 
-    <div class="hero-card">
-        <table class="hero-table">
-            <tr>
-                <td>
-                    <div class="hero-codigo">{{ $codigoSol }}</div>
-                    <div class="hero-desc">
-                        {{ $tipoSolicitante }} &nbsp;·&nbsp; {{ $nombreEntidad }}
-                    </div>
-                </td>
-                <td class="hero-badges">
-                    <span class="badge-estado" style="background: {{ $colorPrioridad }};">
-                        {{ strtoupper($prioridad) }}
-                    </span>
-                    <span class="badge-estado" style="background: {{ $colorEstado }};">
-                        {{ strtoupper($estado) }}
-                    </span>
-                </td>
-            </tr>
-        </table>
-    </div>
-
-    {{-- ============ DATOS DEL SOLICITANTE ============ --}}
-    <div class="pdf-section-title">Datos del Solicitante</div>
-
-    @php
         $usuario = $record->usuario;
         $trabajador = $usuario?->trabajador;
         $nombreUsuario = $trabajador
@@ -482,34 +415,7 @@
         $cedula = $trabajador?->cedula ?? 'No registrada';
         $email = $trabajador?->email ?? 'No registrado';
         $cargo = $trabajador?->cargo ?? null;
-    @endphp
 
-    <table class="data-table">
-        <tr>
-            <td class="label">Solicitante</td>
-            <td class="value" colspan="3">
-                {{ $nombreUsuario }}
-                @if($cargo) <span style="color:#64748b;">· {{ $cargo }}</span> @endif
-            </td>
-        </tr>
-        <tr>
-            <td class="label">Cedula</td>
-            <td class="value {{ $cedula === 'No registrada' ? 'muted' : '' }}">{{ $cedula }}</td>
-            <td class="label">Email</td>
-            <td class="value {{ $email === 'No registrado' ? 'muted' : '' }}">{{ $email }}</td>
-        </tr>
-        <tr>
-            <td class="label">Tipo Solicitante</td>
-            <td class="value">{{ $tipoSolicitante }}</td>
-            <td class="label">{{ $record->tipo_solicitante === 'interno' ? 'Departamento' : 'Institucion' }}</td>
-            <td class="value">{{ $nombreEntidad }}</td>
-        </tr>
-    </table>
-
-    {{-- ============ RESPONSABLE ============ --}}
-    <div class="pdf-section-title">Persona Responsable</div>
-
-    @php
         $resp = $record->responsable;
         $ubicacionGeografica = 'No especificada';
         $partes = [];
@@ -517,106 +423,184 @@
         if ($record->municipio) $partes[] = $record->municipio->nombre;
         if ($record->estado)    $partes[] = $record->estado->nombre;
         if (count($partes)) $ubicacionGeografica = implode(', ', $partes);
+
+        $tituloDocumento = mb_strtoupper($titulo ?? 'Ficha Técnica de Solicitud', 'UTF-8');
     @endphp
 
-    <table class="data-table">
+    {{-- Encabezado institucional --}}
+    <div class="doc-header">
+        <table class="doc-header-table">
+            <tr>
+                <td class="header-logos">
+                    @if(file_exists(public_path('images/gobierno.jpeg')))
+                        <img src="{{ public_path('images/gobierno.jpeg') }}" alt="República Bolivariana de Venezuela">
+                    @endif
+                    @if(file_exists(public_path('images/escudo-yaracuy.jpeg')))
+                        <img src="{{ public_path('images/escudo-yaracuy.jpeg') }}" alt="Gobernación del Estado Yaracuy">
+                    @endif
+                </td>
+                <td class="header-org">
+                    <div>República Bolivariana de Venezuela</div>
+                    <div>Gobernación del Estado Yaracuy</div>
+                    <div><strong>Dirección de Informática</strong></div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="date-line">
+        San Felipe, {{ $fechaBase->translatedFormat('d \d\e F \d\e Y') }}
+    </div>
+
+    <div class="title-block">
+        <h1>{{ $tituloDocumento }}</h1>
+        <div class="title-code">{{ $codigoSol }}</div>
+    </div>
+
+    <table class="doc-meta-bar">
         <tr>
-            <td class="label">Nombre</td>
-            <td class="value {{ $resp ? '' : 'muted' }}">
+            <td><strong>Documento:</strong> FICHA-SOL-{{ str_pad($record->id, 6, '0', STR_PAD_LEFT) }}</td>
+            <td class="right"><strong>Generado:</strong> {{ now()->format('d/m/Y H:i') }}</td>
+        </tr>
+        <tr>
+            <td><strong>Generado por:</strong> {{ auth()->user()->nombre_completo ?? auth()->user()->usuario ?? 'Sistema' }}</td>
+            <td class="right"><strong>Hash:</strong> {{ strtoupper(substr(sha1($record->id . '|' . $codigoSol . '|' . now()->timestamp), 0, 10)) }}</td>
+        </tr>
+    </table>
+
+    {{-- Datos generales --}}
+    <div class="section-heading">Datos Generales de la Solicitud</div>
+    <table class="info-grid">
+        <tr>
+            <td class="field-label">Código</td>
+            <td class="field-value"><strong>{{ $codigoSol }}</strong></td>
+            <td class="field-label">Estado</td>
+            <td class="field-value">
+                <span class="status-tag" style="background-color: {{ $colorEstado }};">{{ strtoupper($estado) }}</span>
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label">Prioridad</td>
+            <td class="field-value">
+                <span class="status-tag" style="background-color: {{ $colorPrioridad }};">{{ strtoupper($prioridad) }}</span>
+            </td>
+            <td class="field-label">Tipo Solicitante</td>
+            <td class="field-value">{{ $tipoSolicitante }}</td>
+        </tr>
+        <tr>
+            <td class="field-label">Fecha Solicitud</td>
+            <td class="field-value">
+                {{ $record->fecha_solicitud ? \Carbon\Carbon::parse($record->fecha_solicitud)->format('d/m/Y') : 'No registrada' }}
+            </td>
+            <td class="field-label">Fecha Requerida</td>
+            <td class="field-value {{ $record->fecha_requerida ? '' : 'muted' }}">
+                {{ $record->fecha_requerida ? \Carbon\Carbon::parse($record->fecha_requerida)->format('d/m/Y') : 'No definida' }}
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label">Fecha Fin Estimada</td>
+            <td class="field-value {{ $record->fecha_fin_estimada ? '' : 'muted' }}">
+                {{ $record->fecha_fin_estimada ? \Carbon\Carbon::parse($record->fecha_fin_estimada)->format('d/m/Y') : 'No definida' }}
+            </td>
+            <td class="field-label">Fecha Aprobación</td>
+            <td class="field-value {{ $record->fecha_aprobacion ? '' : 'muted' }}">
+                {{ $record->fecha_aprobacion ? \Carbon\Carbon::parse($record->fecha_aprobacion)->format('d/m/Y H:i') : 'No aprobada aún' }}
+            </td>
+        </tr>
+    </table>
+
+    {{-- Datos del solicitante --}}
+    <div class="section-heading">Datos del Solicitante</div>
+    <table class="info-grid">
+        <tr>
+            <td class="field-label">Solicitante</td>
+            <td class="field-value" colspan="3">
+                {{ $nombreUsuario }}
+                @if($cargo) <span style="color:#6b7280;">· {{ $cargo }}</span> @endif
+            </td>
+        </tr>
+        <tr>
+            <td class="field-label">Cédula</td>
+            <td class="field-value {{ $cedula === 'No registrada' ? 'muted' : '' }}">{{ $cedula }}</td>
+            <td class="field-label">Email</td>
+            <td class="field-value {{ $email === 'No registrado' ? 'muted' : '' }}">{{ $email }}</td>
+        </tr>
+        <tr>
+            <td class="field-label">{{ $record->tipo_solicitante === 'interno' ? 'Departamento' : 'Institución' }}</td>
+            <td class="field-value" colspan="3">{{ $nombreEntidad }}</td>
+        </tr>
+    </table>
+
+    {{-- Persona responsable --}}
+    <div class="section-heading">Persona Responsable</div>
+    <table class="info-grid">
+        <tr>
+            <td class="field-label">Nombre</td>
+            <td class="field-value {{ $resp ? '' : 'muted' }}">
                 {{ $resp?->nombre ?? 'Sin responsable asignado' }}
             </td>
-            <td class="label">Cargo</td>
-            <td class="value {{ ($resp && $resp->cargo) ? '' : 'muted' }}">
+            <td class="field-label">Cargo</td>
+            <td class="field-value {{ ($resp && $resp->cargo) ? '' : 'muted' }}">
                 {{ $resp?->cargo ?: 'No especificado' }}
             </td>
         </tr>
         @if($resp)
         <tr>
-            <td class="label">Documento</td>
-            <td class="value {{ $resp->documento ? '' : 'muted' }}">
+            <td class="field-label">Documento</td>
+            <td class="field-value {{ $resp->documento ? '' : 'muted' }}">
                 {{ $resp->documento ?: 'No registrado' }}
             </td>
-            <td class="label">Contacto</td>
-            <td class="value {{ ($resp->telefono || $resp->email) ? '' : 'muted' }}">
-                @if($resp->telefono) 📞 {{ $resp->telefono }} @endif
-                @if($resp->telefono && $resp->email) &nbsp;|&nbsp; @endif
-                @if($resp->email) ✉ {{ $resp->email }} @endif
+            <td class="field-label">Contacto</td>
+            <td class="field-value {{ ($resp->telefono || $resp->email) ? '' : 'muted' }}">
+                @if($resp->telefono) Tel: {{ $resp->telefono }} @endif
+                @if($resp->telefono && $resp->email) | @endif
+                @if($resp->email) Correo: {{ $resp->email }} @endif
                 @if(!$resp->telefono && !$resp->email) Sin datos de contacto @endif
             </td>
         </tr>
         @endif
     </table>
 
-    {{-- ============ FECHAS CLAVE ============ --}}
-    <div class="pdf-section-title">Fechas Clave</div>
-
-    <table class="data-table">
-        <tr>
-            <td class="label">Fecha Solicitud</td>
-            <td class="value">
-                {{ $record->fecha_solicitud ? \Carbon\Carbon::parse($record->fecha_solicitud)->format('d/m/Y') : 'No registrada' }}
-            </td>
-            <td class="label">Fecha Requerida</td>
-            <td class="value {{ $record->fecha_requerida ? '' : 'muted' }}">
-                {{ $record->fecha_requerida ? \Carbon\Carbon::parse($record->fecha_requerida)->format('d/m/Y') : 'No definida' }}
-            </td>
-        </tr>
-        <tr>
-            <td class="label">Fecha Fin Estimada</td>
-            <td class="value {{ $record->fecha_fin_estimada ? '' : 'muted' }}">
-                {{ $record->fecha_fin_estimada ? \Carbon\Carbon::parse($record->fecha_fin_estimada)->format('d/m/Y') : 'No definida' }}
-            </td>
-            <td class="label">Fecha Aprobacion</td>
-            <td class="value {{ $record->fecha_aprobacion ? '' : 'muted' }}">
-                {{ $record->fecha_aprobacion ? \Carbon\Carbon::parse($record->fecha_aprobacion)->format('d/m/Y H:i') : 'No aprobada aun' }}
-            </td>
-        </tr>
-    </table>
-
-    {{-- ============ UBICACION DEL EVENTO (solo si hay datos) ============ --}}
+    {{-- Ubicación del evento --}}
     @if($record->lugar_evento || $record->estado_id || $record->municipio_id || $record->parroquia_id)
-        <div class="pdf-section-title">Ubicacion del Evento</div>
-
-        <table class="data-table">
+        <div class="section-heading">Ubicación del Evento</div>
+        <table class="info-grid">
             @if($record->lugar_evento)
             <tr>
-                <td class="label">Lugar</td>
-                <td class="value" colspan="3">{{ $record->lugar_evento }}</td>
+                <td class="field-label">Lugar</td>
+                <td class="field-value" colspan="3">{{ $record->lugar_evento }}</td>
             </tr>
             @endif
             <tr>
-                <td class="label">Ubicacion Geografica</td>
-                <td class="value {{ $ubicacionGeografica === 'No especificada' ? 'muted' : '' }}" colspan="3">
+                <td class="field-label">Ubicación Geográfica</td>
+                <td class="field-value {{ $ubicacionGeografica === 'No especificada' ? 'muted' : '' }}" colspan="3">
                     {{ $ubicacionGeografica }}
                 </td>
             </tr>
         </table>
     @endif
 
-    {{-- ============ JUSTIFICACION ============ --}}
-    <div class="pdf-section-title">Justificacion</div>
-    <div class="justificacion-box">
-        {{ $record->justificacion ?: 'Sin justificacion registrada.' }}
+    {{-- Justificación --}}
+    <div class="section-heading">Justificación</div>
+    <div class="text-block {{ empty($record->justificacion) ? 'empty' : '' }}">
+        {{ $record->justificacion ?: 'Sin justificación registrada.' }}
     </div>
 
-    {{-- ============ OBSERVACIONES ============ --}}
-    <div class="pdf-section-title">Observaciones</div>
-    <div class="observaciones-box {{ empty($record->observaciones) ? 'vacio' : '' }}">
+    {{-- Observaciones --}}
+    <div class="section-heading">Observaciones</div>
+    <div class="text-block {{ empty($record->observaciones) ? 'empty' : '' }}">
         {{ $record->observaciones ?: 'Sin observaciones registradas.' }}
     </div>
 
-    {{-- ============ ITEMS SOLICITADOS ============ --}}
-    <div class="pdf-section-title">
-        Items Solicitados ({{ $record->detalles->count() }})
-    </div>
-
+    {{-- Ítems solicitados --}}
+    <div class="section-heading">Ítems Solicitados ({{ $record->detalles->count() }})</div>
     @if($record->detalles->count() > 0)
-        <table class="items-table">
+        <table class="data-table">
             <thead>
                 <tr>
-                    <th style="width: 12%;">Tipo</th>
-                    <th style="width: 48%;">Descripcion</th>
-                    <th style="width: 10%;" class="text-center">Cantidad</th>
+                    <th style="width: 13%;">Tipo</th>
+                    <th style="width: 47%;">Descripción</th>
+                    <th style="width: 10%;" class="center">Cant.</th>
                     <th style="width: 30%;">Observaciones</th>
                 </tr>
             </thead>
@@ -630,55 +614,56 @@
                         } elseif (!$descripcion && !$esActivo && $item->componente) {
                             $descripcion = 'Componente: ' . $item->componente->tipo;
                         }
-                        $descripcion = $descripcion ?: 'Sin descripcion';
+                        $descripcion = $descripcion ?: 'Sin descripción';
                     @endphp
                     <tr>
-                        <td>
-                            <span class="item-badge {{ $esActivo ? '' : 'componente' }}">
-                                {{ $esActivo ? 'Activo' : 'Componente' }}
-                            </span>
-                        </td>
+                        <td><span class="kind-pill">{{ $esActivo ? 'Activo' : 'Componente' }}</span></td>
                         <td>{{ $descripcion }}</td>
-                        <td class="text-center">
-                            <span class="cantidad-badge">{{ $item->cantidad_solicitada }}</span>
-                        </td>
-                        <td>
-                            {{ $item->observaciones ?: '—' }}
-                        </td>
+                        <td class="center">{{ $item->cantidad_solicitada }}</td>
+                        <td>{{ $item->observaciones ?: '—' }}</td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @else
-        <div class="observaciones-box vacio">
-            Esta solicitud no tiene items registrados.
-        </div>
+        <div class="text-block empty">Esta solicitud no tiene ítems registrados.</div>
     @endif
 
-    {{-- ============ FIRMAS ============ --}}
-    <table class="firmas-table">
-        <tr>
-            <td>
-                <div class="linea"></div>
-                <div class="nombre">{{ $nombreUsuario }}</div>
-                <div class="cargo">{{ $cargo ?: 'Solicitante' }}</div>
-                <div class="rol">Solicita</div>
-            </td>
-            <td>
-                <div class="linea"></div>
-                <div class="nombre">Departamento de Informatica</div>
-                <div class="cargo">Gobernacion del Estado Yaracuy</div>
-                <div class="rol">Aprueba</div>
-            </td>
-        </tr>
-    </table>
-
-    {{-- ============ FOOTER ============ --}}
-    <div class="pdf-footer">
-        Sistema de Gestion de Inventario Tecnologico - Gobernacion del Estado Yaracuy
-        <br>
-        FICHA-SOL-{{ str_pad($record->id, 6, '0', STR_PAD_LEFT) }} &middot; Generado el {{ now()->format('d/m/Y H:i') }}
+    {{-- Firmas --}}
+    <div class="signatures-section">
+        <table class="signatures-table">
+            <thead>
+                <tr>
+                    <th>SOLICITA:</th>
+                    <th>APRUEBA:</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div class="signer-name">{{ strtoupper($nombreUsuario) }}</div>
+                        <div class="signer-role">{{ strtoupper($cargo ?: 'Solicitante') }}</div>
+                    </td>
+                    <td>
+                        <div class="signer-name">DEPARTAMENTO DE INFORMÁTICA</div>
+                        <div class="signer-role">GOBERNACIÓN DEL ESTADO YARACUY</div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
+    {{-- Pie de página --}}
+    <div class="doc-footer">
+        <div>
+            <strong>Dirección del Palacio de Gobierno:</strong> Avenida 6, entre calles 9 y 10, frente a la Plaza Bolívar.
+        </div>
+        <div>
+            <strong>Teléfonos:</strong> 0254-2320992 | 0412-3065480
+        </div>
+        <div class="doc-footer-code">
+            FICHA-SOL-{{ str_pad($record->id, 6, '0', STR_PAD_LEFT) }} &middot; Generado el {{ now()->format('d/m/Y H:i') }}
+        </div>
+    </div>
 </body>
 </html>
