@@ -715,7 +715,7 @@ class FichaSoporteController extends Controller
         }
     }
 
-    // ============================================================
+       // ============================================================
     // CLOSE - Finalizar ficha
     // ============================================================
     public function close(Request $request, $id)
@@ -788,18 +788,20 @@ class FichaSoporteController extends Controller
             ]);
 
             // =========================================================
-            // 🆕 GENERAR Y ENVIAR INFORME TÉCNICO POR CORREO
+            // 🆕 GENERAR Y ENVIAR INFORME TÉCNICO POR CORREO (SÍNCRONO)
             // =========================================================
             try {
+                // Aquí forzamos el envío inmediato, no como un Job.
                 $this->generarYEnviarInformeTecnico($ficha);
             } catch (\Throwable $e) {
-                Log::error('❌ Error al generar/enviar informe técnico: ' . $e->getMessage(), [
+                Log::error('❌ Error al generar/enviar informe técnico (síncrono): ' . $e->getMessage(), [
                     'ficha_id' => $ficha->id
                 ]);
+                // Opcional: Podrías retornar un mensaje de advertencia, pero la ficha ya se cerró.
             }
             // =========================================================
 
-            // 5. Despachar job
+            // 5. Despachar job (este Job es solo para la campanita/notificación web, no para el acta)
             EnviarNotificacionFichaSoporte::dispatch($ficha->id, 'finalizada')
                 ->onQueue('notifications');
 

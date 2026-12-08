@@ -292,11 +292,12 @@
                         </div>
                     </div>
 
+                    {{-- SECCIÓN INTERNA --}}
                     <div id="interno-fields">
                         <div class="mb-3">
                             <label class="form-label">Departamento</label>
                             <select name="departamento_id" id="departamentoSelect" class="form-select">
-                                <option value="">Seleccionar</option>
+                                <option value="">Seleccionar Departamento</option>
                                 @foreach($departamentos ?? [] as $departamento)
                                 <option value="{{ $departamento->id }}">{{ $departamento->nombre }}</option>
                                 @endforeach
@@ -305,11 +306,12 @@
                         </div>
                     </div>
 
+                    {{-- SECCIÓN EXTERNA --}}
                     <div id="externo-fields" style="display: none;">
                         <div class="mb-3">
                             <label class="form-label">Institución</label>
                             <select name="institucion_id" id="institucionSelect" class="form-select">
-                                <option value="">Seleccionar</option>
+                                <option value="">Seleccionar Institución</option>
                                 @foreach($instituciones ?? [] as $institucion)
                                 <option value="{{ $institucion->id }}">{{ $institucion->nombre }}</option>
                                 @endforeach
@@ -318,12 +320,13 @@
                         </div>
                     </div>
 
+                    {{-- RESPONSABLE (NUEVO: Ahora es un select) --}}
                     <div class="mb-3">
-                        <label class="form-label">Responsable</label>
-                        <div class="responsable-display" id="responsableDisplay">
-                            <span class="text-muted">Seleccione una opción</span>
-                        </div>
-                        <input type="hidden" name="responsable_id" id="responsable_id_hidden" value="">
+                        <label class="form-label">Responsable <span class="text-danger">*</span></label>
+                        <select name="responsable_id" id="responsableSelect" class="form-select" required>
+                            <option value="">Seleccione primero un departamento o institución</option>
+                        </select>
+                        <div id="responsableInfo" class="form-text text-muted mt-1"></div>
                     </div>
 
                     <div class="row">

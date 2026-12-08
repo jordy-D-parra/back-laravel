@@ -21,11 +21,14 @@
             </h4>
             <p>Registro detallado de todas las acciones realizadas en el sistema</p>
         </div>
-        <div>
-            <span class="badge bg-light text-dark me-2">Total: {{ $totalRegistros }}</span>
-            <span class="badge bg-info text-white me-2">Hoy: {{ $hoy }}</span>
-            <span class="badge bg-primary text-white me-2">Semana: {{ $semana }}</span>
-            <span class="badge bg-success text-white">Mes: {{ $mes }}</span>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge shadow-sm px-3 py-2" style="font-size: 0.9rem; background-color: #ffffff !important; color: #1e3c72 !important; border: 1px solid #e2e8f0; font-weight: 600;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1e3c72" stroke-width="2" style="display:inline; margin-right:6px; vertical-align: middle;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                </svg>
+                {{ number_format($totalRegistros, 0, ',', '.') }} Registros en total
+            </span>
         </div>
     </div>
 
@@ -130,11 +133,13 @@
     </div>
 
     {{-- ========== PAGINACIÓN ========== --}}
-    <div class="pagination-bar">
-        <div class="pagination-info">
-            Mostrando {{ $auditoria->firstItem() ?? 0 }} a {{ $auditoria->lastItem() ?? 0 }} de {{ $auditoria->total() }} registros
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-5 flex-wrap gap-3">
+        <div class="text-muted small" style="font-size: 0.85rem;">
+            Mostrando <strong>{{ $auditoria->firstItem() ?? 0 }}</strong> a <strong>{{ $auditoria->lastItem() ?? 0 }}</strong> de <strong>{{ $auditoria->total() }}</strong> registros
         </div>
-        {{ $auditoria->links() }}
+        <div class="pagination-wrapper">
+            {{ $auditoria->links('pagination::bootstrap-4') }}
+        </div>
     </div>
 </div>
 
@@ -142,7 +147,6 @@
 <div class="modal fade" id="modalDetalle" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content">
-            {{-- HEADER --}}
             <div class="modal-header">
                 <div class="d-flex align-items-center gap-3">
                     <div class="detalle-header-icon">
@@ -158,8 +162,6 @@
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-
-            {{-- BODY --}}
             <div class="modal-body" id="detalleContenido">
                 <div class="text-center py-5">
                     <div class="spinner-border text-primary" style="width: 2.5rem; height: 2.5rem;" role="status">
@@ -168,8 +170,6 @@
                     <p class="mt-3 text-muted">Cargando detalles del registro...</p>
                 </div>
             </div>
-
-            {{-- FOOTER --}}
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-primary-dark" data-bs-dismiss="modal">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; margin-right: 6px; vertical-align: middle;">

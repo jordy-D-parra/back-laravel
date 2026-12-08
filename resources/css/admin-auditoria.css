@@ -111,19 +111,6 @@
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
-.page-header .badge.bg-light {
-    background: rgba(255, 255, 255, 0.9) !important;
-    color: var(--primary-dark) !important;
-}
-.page-header .badge.bg-info {
-    background: linear-gradient(135deg, #17a2b8, #138496) !important;
-}
-.page-header .badge.bg-primary {
-    background: linear-gradient(135deg, #2a5298, #1e3c72) !important;
-}
-.page-header .badge.bg-success {
-    background: linear-gradient(135deg, #28a745, #1e7e34) !important;
-}
 
 /* ============================================================
    BARRA DE FILTROS
@@ -276,7 +263,7 @@
 }
 
 /* ============================================================
-   BADGES DE ACCIÓN
+   BADGES
    ============================================================ */
 .badge-accion {
     font-size: 0.7rem;
@@ -291,41 +278,13 @@
     transition: all 0.2s ease;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
-.badge-accion.crear {
-    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
-    color: #155724;
-    border: 1px solid rgba(21, 87, 36, 0.15);
-}
-.badge-accion.editar {
-    background: linear-gradient(135deg, #cce5ff 0%, #b8daff 100%);
-    color: #004085;
-    border: 1px solid rgba(0, 64, 133, 0.15);
-}
-.badge-accion.eliminar {
-    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
-    color: #721c24;
-    border: 1px solid rgba(114, 28, 36, 0.15);
-}
-.badge-accion.cambio_estado {
-    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-    color: #856404;
-    border: 1px solid rgba(133, 100, 4, 0.15);
-}
-.badge-accion.login {
-    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
-    color: #0c5460;
-    border: 1px solid rgba(12, 84, 96, 0.15);
-}
-.badge-accion.logout {
-    background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%);
-    color: #383d41;
-    border: 1px solid rgba(56, 61, 65, 0.15);
-}
-.badge-accion.login_fallido {
-    background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%);
-    color: #721c24;
-    border: 1px solid rgba(114, 28, 36, 0.15);
-}
+.badge-accion.crear { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); color: #155724; border: 1px solid rgba(21, 87, 36, 0.15); }
+.badge-accion.editar { background: linear-gradient(135deg, #cce5ff 0%, #b8daff 100%); color: #004085; border: 1px solid rgba(0, 64, 133, 0.15); }
+.badge-accion.eliminar { background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%); color: #721c24; border: 1px solid rgba(114, 28, 36, 0.15); }
+.badge-accion.cambio_estado { background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); color: #856404; border: 1px solid rgba(133, 100, 4, 0.15); }
+.badge-accion.login { background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%); color: #0c5460; border: 1px solid rgba(12, 84, 96, 0.15); }
+.badge-accion.logout { background: linear-gradient(135deg, #e2e3e5 0%, #d6d8db 100%); color: #383d41; border: 1px solid rgba(56, 61, 65, 0.15); }
+.badge-accion.login_fallido { background: linear-gradient(135deg, #f8d7da 0%, #f1aeb5 100%); color: #721c24; border: 1px solid rgba(114, 28, 36, 0.15); }
 
 .badge-modulo {
     font-size: 0.68rem;
@@ -343,176 +302,74 @@
 }
 
 /* ============================================================
-   PAGINACIÓN (FIX - botones pequeños y elegantes)
+   PAGINACIÓN (ESTILOS FORZADOS Y ELEGANTES)
    ============================================================ */
-.pagination-bar {
+.pagination-wrapper {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 0;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-}
-.pagination-info {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    font-weight: 500;
+    justify-content: flex-end;
+    margin: 0;
 }
 
-/* Resetear estilos de paginación de Laravel/Tailwind/Bootstrap */
-.pagination-bar nav,
-.pagination-bar .pagination,
-.pagination-bar ul.pagination,
-.pagination-bar ul {
+.pagination-wrapper nav {
     display: flex;
-    align-items: center;
-    gap: 0.25rem;
     margin: 0;
+}
+
+.pagination-wrapper .pagination {
+    margin-bottom: 0;
+    gap: 5px;
+    display: flex;
+    flex-wrap: wrap;
     padding: 0;
     list-style: none;
-    flex-wrap: wrap;
 }
 
-/* Todos los links/botones de paginación */
-.pagination-bar nav a,
-.pagination-bar nav span,
-.pagination-bar .pagination a,
-.pagination-bar .pagination span,
-.pagination-bar .page-link,
-.pagination-bar .page-item .page-link,
-.pagination-bar ul li a,
-.pagination-bar ul li span {
-    display: inline-flex !important;
+.pagination-wrapper .page-item .page-link,
+.pagination-wrapper .page-item span {
+    display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px !important;
-    width: auto !important;
-    height: 36px !important;
-    padding: 0 0.6rem !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    color: var(--primary-dark) !important;
-    background: white !important;
-    border: 1.5px solid var(--border-light) !important;
-    border-radius: 10px !important;
-    text-decoration: none !important;
-    transition: all 0.25s ease !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    margin: 0 !important;
-    letter-spacing: 0.2px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1e3c72;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px !important;
+    background-color: white;
+    transition: all 0.2s ease;
+    box-shadow: none;
+    text-decoration: none;
 }
 
-/* Hover */
-.pagination-bar nav a:hover,
-.pagination-bar .page-link:hover,
-.pagination-bar ul li a:hover {
-    background: var(--primary-lighter) !important;
-    border-color: var(--primary-dark) !important;
-    color: var(--primary-dark) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.15) !important;
-}
-
-/* Página activa */
-.pagination-bar nav .active span,
-.pagination-bar .page-item.active .page-link,
-.pagination-bar ul li.active span,
-.pagination-bar [aria-current="page"] span,
-.pagination-bar [aria-current="page"] {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light)) !important;
+.pagination-wrapper .page-item.active .page-link,
+.pagination-wrapper .page-item.active span {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    border-color: #1e3c72;
     color: white !important;
-    border-color: var(--primary-dark) !important;
-    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3) !important;
-    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(30, 60, 114, 0.3);
 }
 
-/* Deshabilitados */
-.pagination-bar nav .disabled span,
-.pagination-bar .page-item.disabled .page-link,
-.pagination-bar ul li.disabled span,
-.pagination-bar [aria-disabled="true"] {
-    background: var(--gray-bg) !important;
-    color: #adb5bd !important;
-    border-color: var(--border-light) !important;
-    cursor: not-allowed !important;
-    opacity: 0.6 !important;
-    box-shadow: none !important;
-    transform: none !important;
+.pagination-wrapper .page-item:not(.active):not(.disabled) .page-link:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #1e3c72;
+    transform: translateY(-1px);
 }
 
-/* SVG de las flechas de paginación (Tailwind las incluye inline) */
-.pagination-bar svg,
-.pagination-bar nav svg,
-.pagination-bar .pagination svg {
+.pagination-wrapper .page-item.disabled .page-link,
+.pagination-wrapper .page-item.disabled span {
+    color: #94a3b8;
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+}
+
+.pagination-wrapper svg {
     width: 14px !important;
     height: 14px !important;
     max-width: 14px !important;
     max-height: 14px !important;
-    flex-shrink: 0 !important;
-    display: inline-block !important;
-    vertical-align: middle;
-}
-
-/* Flechas (chevrons) — ocultar el texto "Previous"/"Next" si Laravel lo muestra */
-.pagination-bar nav > div:first-child > span,
-.pagination-bar nav > div:last-child > span {
-    display: none !important;
-}
-
-/* Si Laravel usa <div> en lugar de <ul>, aplicar lo mismo */
-.pagination-bar > nav > div,
-.pagination-bar > nav > div > a,
-.pagination-bar > nav > div > span {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px !important;
-    height: 36px !important;
-    padding: 0 0.6rem !important;
-    font-size: 0.82rem !important;
-    font-weight: 600 !important;
-    color: var(--primary-dark) !important;
-    background: white !important;
-    border: 1.5px solid var(--border-light) !important;
-    border-radius: 10px !important;
-    text-decoration: none !important;
-    transition: all 0.25s ease !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-}
-
-.pagination-bar > nav > div > a:hover {
-    background: var(--primary-lighter) !important;
-    border-color: var(--primary-dark) !important;
-    color: var(--primary-dark) !important;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.15) !important;
-}
-
-.pagination-bar > nav > div > span[aria-current="page"] {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary-light)) !important;
-    color: white !important;
-    border-color: var(--primary-dark) !important;
-    box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3) !important;
-    font-weight: 700 !important;
-}
-
-/* Contenedor que Laravel genera por defecto (entre los botones prev/next) */
-.pagination-bar nav > div:first-child,
-.pagination-bar nav > div:last-child {
-    display: flex;
-    align-items: center;
-}
-
-/* Forzar tamaño a los botones de "página anterior" y "página siguiente" */
-.pagination-bar nav a[rel="prev"],
-.pagination-bar nav a[rel="next"],
-.pagination-bar .page-item:first-child .page-link,
-.pagination-bar .page-item:last-child .page-link {
-    min-width: 36px !important;
-    max-width: 36px !important;
-    padding: 0 !important;
-    border-radius: 10px !important;
 }
 
 /* ============================================================
@@ -1075,29 +932,11 @@
     .detalle-cambios-container .table-cambios tbody td {
         padding: 0.5rem 0.85rem;
     }
-
-    /* Paginación responsive */
-    .pagination-bar {
-        flex-direction: column;
-        align-items: center;
-    }
-    .pagination-bar nav,
-    .pagination-bar ul {
+    
+    /* Paginación Responsive */
+    .pagination-wrapper {
         justify-content: center;
-    }
-    .pagination-bar nav a,
-    .pagination-bar nav span,
-    .pagination-bar .page-link {
-        min-width: 32px !important;
-        height: 32px !important;
-        font-size: 0.75rem !important;
-        padding: 0 0.5rem !important;
-    }
-    .pagination-bar svg {
-        width: 12px !important;
-        height: 12px !important;
-        max-width: 12px !important;
-        max-height: 12px !important;
+        width: 100%;
     }
 }
 
@@ -1188,12 +1027,11 @@
     .table tbody td:last-child { border-bottom: none; }
 
     /* Paginación en móvil muy pequeño */
-    .pagination-bar nav a,
-    .pagination-bar nav span,
-    .pagination-bar .page-link {
-        min-width: 30px !important;
-        height: 30px !important;
-        font-size: 0.7rem !important;
-        padding: 0 0.4rem !important;
+    .pagination-wrapper .page-item .page-link,
+    .pagination-wrapper .page-item span {
+        min-width: 30px;
+        height: 30px;
+        font-size: 0.75rem;
+        padding: 0 5px;
     }
 }
