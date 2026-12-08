@@ -1373,10 +1373,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 document.getElementById('botonIniciarWizard').innerHTML = `
                     <button class="btn btn-success btn-lg" onclick="iniciarWizard()">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="display:inline; margin-right:6px;">
-                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-                        </svg>
-                        Convertir en Solicitud (Wizard)
+                        Convertir en Solicitud 
                     </button>
                 `;
             }
