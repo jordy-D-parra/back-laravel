@@ -2,183 +2,71 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Acta de Retiro</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: #f5f7fa;
-            padding: 20px;
-            margin: 40px;
-        }
-        .email-container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        }
-        .email-header {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-            padding: 30px 40px;
-            text-align: center;
-        }
-        .email-header h1 {
-            color: white;
-            font-size: 22px;
-            font-weight: 700;
-            margin: 0;
-        }
-        .email-header p {
-            color: rgba(255, 255, 255, 0.8);
-            margin: 8px 0 0;
-            font-size: 13px;
-        }
-        .email-body {
-            padding: 40px;
-        }
-        .greeting {
-            font-size: 16px;
-            color: #1a1a1a;
-            margin-bottom: 20px;
-        }
-        .greeting strong {
-            color: #1e3c72;
-        }
-        .notification-card {
-            background: #f8f9fc;
-            border-radius: 12px;
-            padding: 20px 24px;
-            border-left: 4px solid #1e3c72;
-            margin-bottom: 24px;
-        }
-        .notification-card .titulo {
-            font-size: 17px;
-            font-weight: 600;
-            color: #1e3c72;
-            margin-bottom: 10px;
-        }
-        .notification-card .mensaje {
-            color: #495057;
-            line-height: 1.6;
-            white-space: pre-line;
-            font-size: 14px;
-        }
-        .acta-insertada {
-            margin: 24px 0;
-            padding: 12px;
-            background: #f8fafc;
-            border: 1px dashed #cbd5e0;
-            border-radius: 8px;
-        }
-        .acta-insertada .acta-label {
-            font-size: 11px;
-            font-weight: 600;
-            color: #6c757d;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-        .instrucciones {
-            background: #fff3cd;
-            border-radius: 12px;
-            padding: 18px 22px;
-            border-left: 4px solid #ffc107;
-            margin-bottom: 24px;
-        }
-        .instrucciones strong {
-            color: #856404;
-            font-size: 14px;
-        }
-        .instrucciones p {
-            margin: 8px 0 0;
-            font-size: 13px;
-            color: #856404;
-            line-height: 1.7;
-        }
-        .email-footer {
-            padding: 20px 40px;
-            background: #f8f9fc;
-            border-top: 1px solid #e9ecef;
-            text-align: center;
-        }
-        .email-footer p {
-            color: #6c757d;
-            font-size: 12px;
-            margin: 0;
-            line-height: 1.6;
-        }
-        .footer-logo {
-            font-weight: 600;
-            color: #1e3c72;
-        }
-        .badge-adjunto {
-            display: inline-block;
-            background: #1e3c72;
-            color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-    </style>
 </head>
-<body>
+<body style="margin: 0; padding: 0; background-color: #f5f7fa; font-family: 'Segoe UI', Arial, sans-serif;">
 
-<div class="email-container">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f5f7fa; padding: 20px;">
+        <tr>
+            <td align="center">
+                <table width="600" border="0" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                    
+                    <!-- HEADER -->
+                    <tr>
+                        <td align="center" style="background-color: #1e3c72; padding: 30px;">
+                            <h1 style="color: #ffffff; margin: 0; font-size: 22px;">📄 Acta de Retiro de Equipo</h1>
+                            <p style="color: #e0e0e0; margin: 8px 0 0 0; font-size: 14px;">Gobernación del Estado Yaracuy</p>
+                        </td>
+                    </tr>
 
-    <div class="email-header">
-        <h1>📄 Acta de Retiro de Equipo</h1>
-        <p>Gobernación del Estado Yaracuy - Dirección de Informática</p>
-    </div>
+                    <!-- BODY -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <p style="font-size: 16px; color: #333; margin-top: 0;">
+                                Hola, <strong>{{ $solicitud->responsable->nombre ?? 'Responsable' }}</strong>
+                            </p>
 
-    <div class="email-body">
+                            <div style="background-color: #f8f9fc; border-left: 4px solid #1e3c72; padding: 20px; margin: 20px 0; border-radius: 4px;">
+                                <h2 style="font-size: 18px; color: #1e3c72; margin: 0 0 10px 0;">✅ Solicitud Aprobada</h2>
+                                <p style="color: #495057; font-size: 14px; line-height: 1.6; margin: 0; white-space: pre-line;">
+                                    {{ $mensaje }}
+                                </p>
+                            </div>
 
-        <p class="greeting">
-            Hola, <strong>{{ $solicitud->responsable->nombre ?? 'Responsable' }}</strong>
-        </p>
+                            <p style="font-size: 14px; color: #333;">
+                                <strong>📎 Se ha adjuntado el Acta de Retiro en formato PDF a este correo.</strong>
+                            </p>
 
-        <div class="notification-card">
-            <div class="titulo">✅ Solicitud Aprobada</div>
-            <div class="mensaje">{{ $mensaje }}</div>
-        </div>
+                            <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 4px;">
+                                <h3 style="font-size: 15px; color: #856404; margin: 0 0 10px 0;">📌 Instrucciones:</h3>
+                                <ol style="color: #856404; font-size: 14px; line-height: 1.6; margin: 0; padding-left: 20px;">
+                                    <li>Descargue el Acta de Retiro adjunta.</li>
+                                    <li>Imprímala y fírmela.</li>
+                                    <li>Preséntese en el Departamento de Informática con el acta firmada y su cédula.</li>
+                                    <li>Recibirá los equipos detallados en el acta.</li>
+                                </ol>
+                            </div>
 
-        <span class="badge-adjunto">📎 PDF Adjunto: Acta de Retiro</span>
+                            <p style="font-size: 12px; color: #777; margin-top: 30px;">
+                                Este es un mensaje automático del Sistema de Gestión de Inventario. Por favor, no responda a este correo.
+                            </p>
+                        </td>
+                    </tr>
 
-        {{-- ===== ACTA ORIGINAL INSERTADA ===== --}}
-        <div class="acta-insertada">
-            <div class="acta-label">Copia del Acta de Retiro</div>
-            @include('emails.acta-retiro', ['data' => $data])
-        </div>
+                    <!-- FOOTER -->
+                    <tr>
+                        <td align="center" style="background-color: #f8f9fc; padding: 20px; border-top: 1px solid #e9ecef;">
+                            <p style="font-size: 12px; color: #6c757d; margin: 0; line-height: 1.5;">
+                                <strong>Sistema de Gestión de Inventario Tecnológico</strong><br>
+                                Gobernación del Estado Yaracuy - San Felipe, Edo. Yaracuy
+                            </p>
+                        </td>
+                    </tr>
 
-        <div class="instrucciones">
-            <strong>📌 Instrucciones:</strong>
-            <p>
-                1. Descargue el Acta de Retiro adjunta a este correo.<br>
-                2. Imprímala y fírmela.<br>
-                3. Preséntese en el Departamento de Informática con el acta firmada y su cédula de identidad.<br>
-                4. Recibirá los equipos detallados en el acta.
-            </p>
-        </div>
-
-        <p style="margin-top: 20px; color: #6c757d; font-size: 13px; line-height: 1.6;">
-            Este es un mensaje automático del Sistema de Gestión de Inventario.
-            Por favor, no responda a este correo.
-        </p>
-
-    </div>
-
-    <div class="email-footer">
-        <p>
-            <span class="footer-logo">Sistema de Gestión de Inventario Tecnológico</span><br>
-            Gobernación del Estado Yaracuy - San Felipe, Edo. Yaracuy
-        </p>
-    </div>
-
-</div>
+                </table>
+            </td>
+        </tr>
+    </table>
 
 </body>
 </html>
