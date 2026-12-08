@@ -13,28 +13,13 @@
     @vite(["resources/css/dashboard-layout.css"])
     @vite(["resources/css/dashboard-home.css"])
     @vite(["resources/css/user-avatar.css"])
-    @vite(["resources/css/dark-mode.css"])
+   
 
     @yield("styles")
 </head>
 <body>
 
-    <script>
-        (function() {
-            try {
-                var guardado = localStorage.getItem("darkModeEnabled");
-                var activo = guardado !== null
-                    ? guardado === "true"
-                    : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-                if (activo) {
-                    document.documentElement.setAttribute("data-theme", "dark");
-                    document.addEventListener("DOMContentLoaded", function() {
-                        document.body.classList.add("dark-mode");
-                    });
-                }
-            } catch (e) {}
-        })();
-    </script>
+    
 
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
@@ -316,7 +301,6 @@
 
     <x-user-profile-modal />
 
-    @vite(["resources/js/dark-mode.js"])
 
     <script>
         window.userPermissions = @json($authPermissions ?? []);
