@@ -9,7 +9,7 @@
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: #f5f7fa;
             padding: 20px;
-            margin: 0;
+            margin: 40px;
         }
         .email-container {
             max-width: 600px;
