@@ -46,7 +46,7 @@ class UsuarioAdminSeeder extends Seeder
                 'cedula_trabajador' => '00000001',   // ⚠️ Debe existir en la tabla trabajadores
                 'usuario' => 'prueba',
                 'password' => 'prueba',
-                'rol' => 'admin',
+                'rol' => 'prueba',
                 'status' => 'activo',
                 'must_change_password' => false,
             ],
