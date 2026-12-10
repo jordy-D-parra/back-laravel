@@ -1,3 +1,5 @@
+Markdown
+
 # SIGIET — Sistema de Gestión de Inventario de Equipos Tecnológicos
 
 Plataforma web en producción desarrollada para centralizar el control de activos tecnológicos, la gestión de préstamos de equipos y la atención de soporte técnico en la **Dirección de Informática de la Gobernación del Estado Yaracuy**.
@@ -46,9 +48,9 @@ Reemplaza el seguimiento manual y disperso por un flujo auditado con control de 
 
 ## Interfaz y Vistas del Sistema
 
-> Guarda tus capturas en `docs/screenshots/` y completa los códigos hexadecimales reales de tu interfaz si deseas documentar la paleta visual.
+La interfaz emplea una paleta institucional en tonos azul marino y azul real (`#1e3c72`, `#2a5298` y degradados translúcidos sobre `rgba(25, 42, 86, 0.85)` / `rgba(35, 58, 118, 0.75)`) combinada con superficies blancas (`#ffffff`) para mantener alto contraste y legibilidad en formularios, alertas y vistas operativas.
 
-- **Paleta de interfaz:** Pendiente de completar con los códigos hexadecimales de la app (`#...`).
+> Guarda tus capturas en `docs/screenshots/` para mostrar las vistas del sistema en el repositorio.
 
 | Panel Principal | Gestión de Inventario y Soporte |
 | :---: | :---: |
@@ -71,6 +73,7 @@ git clone [https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git](https://github.
 cd NOMBRE-DEL-REPO
 composer install
 npm install && npm run build
+
 2. Configurar entorno, base de datos y arrancar servicios
 
 Reemplaza tu_usuario, tu_contraseña y sigiet según tu PostgreSQL local, y revisa en .env tus variables de MAIL_* e IMAP_* antes o después de ejecutar el comando:
