@@ -11,9 +11,6 @@ class PermisoSeeder extends Seeder
 {
     public function run(): void
     {
-        // Limpiar relaciones existentes
-        DB::table('permiso_rol')->truncate();
-
         // ============================================================
         // DEFINICIÓN COMPLETA DE PERMISOS
         // ============================================================
@@ -207,6 +204,16 @@ class PermisoSeeder extends Seeder
             $permisosTecnico = Permiso::whereIn('nombre', $nombresTecnico)->pluck('id');
             $tecnicoRol->permisos()->sync($permisosTecnico);
             $this->command->info("✅ Rol 'tecnico': " . $permisosTecnico->count() . " permisos asignados.");
+        }
+
+        // ---------- PRUEBA: DEMO PÚBLICA (restringida) ----------
+        $pruebaRol = Rol::where('nombre', 'prueba')->first();
+        if ($pruebaRol) {
+            $permisosPrueba = Permiso::whereNotIn('categoria', ['auditoria', 'roles', 'usuarios'])
+                ->pluck('id');
+
+            $pruebaRol->permisos()->sync($permisosPrueba);
+            $this->command->info("✅ Rol 'prueba': " . $permisosPrueba->count() . " permisos asignados (sin auditoría, roles ni usuarios).");
         }
 
         // ============================================================

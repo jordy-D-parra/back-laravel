@@ -9,7 +9,7 @@ class RolSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('👥 Creando 20 roles del sistema...');
+        $this->command->info('👥 Creando roles del sistema...');
 
         $roles = [
             // ========== ROLES PRINCIPALES ==========
@@ -39,6 +39,11 @@ class RolSeeder extends Seeder
             ['nombre' => 'rrhh',        'descripcion' => 'Analista de recursos humanos'],
             ['nombre' => 'compras',     'descripcion' => 'Encargado de compras y adquisiciones'],
             ['nombre' => 'almacen',     'descripcion' => 'Encargado de almacén e inventario'],
+
+            // ========== ROL DE DEMOSTRACIÓN (restringido) ==========
+            // Cuenta de demo pública: puede operar casi todo, PERO no debe ver auditoría
+            // (allí se exponen logins, IPs y detalles sensibles que no deben salir del entorno real).
+            ['nombre' => 'prueba', 'descripcion' => 'Cuenta de demostración - Acceso total excepto auditoría (no ve logins ni IPs)'],
         ];
 
         $creados = 0;
