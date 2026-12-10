@@ -1,5 +1,3 @@
-Markdown
-
 # SIGIET — Sistema de Gestión de Inventario de Equipos Tecnológicos
 
 Plataforma web en producción desarrollada para centralizar el control de activos tecnológicos, la gestión de préstamos de equipos y la atención de soporte técnico en la **Dirección de Informática de la Gobernación del Estado Yaracuy**.
@@ -8,6 +6,8 @@ Reemplaza el seguimiento manual y disperso por un flujo auditado con control de 
 
 - **Demo en producción:** [sigiet.alwaysdata.net](https://sigiet.alwaysdata.net)
 - **Credenciales de prueba:** Usuario `prueba` · Contraseña `prueba`
+
+> ⚠️ **Sobre la cuenta de demo:** tiene permisos restringidos y opera sobre datos ficticios aislados del entorno real. La base de datos de demostración se reinicia periódicamente para evitar que se llene de información de prueba. Está pensada únicamente para que reclutadores y evaluadores puedan explorar el sistema.
 
 ---
 
@@ -50,6 +50,7 @@ Reemplaza el seguimiento manual y disperso por un flujo auditado con control de 
 
 La interfaz emplea una paleta institucional en tonos azul marino y azul real (`#1e3c72`, `#2a5298` y degradados translúcidos sobre `rgba(25, 42, 86, 0.85)` / `rgba(35, 58, 118, 0.75)`) combinada con superficies blancas (`#ffffff`) para mantener alto contraste y legibilidad en formularios, alertas y vistas operativas.
 
+> Las capturas se encuentran en `docs/screenshots/`. Si aún no las has subido, agrega `dashboard.png` e `inventario.png` en esa carpeta para que se muestren aquí.
 
 | Panel Principal | Gestión de Inventario y Soporte |
 | :---: | :---: |
@@ -68,34 +69,72 @@ La interfaz emplea una paleta institucional en tonos azul marino y azul real (`#
 ### 1. Clonar el repositorio e instalar dependencias
 
 ```bash
-git clone [https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git](https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git)
-cd NOMBRE-DEL-REPO
+git clone https://github.com/jordy-D-parra/back-laravel.git
+cd back-laravel
 composer install
 npm install && npm run build
+```
 
-2. Configurar entorno, base de datos y arrancar servicios
+### 2. Configurar entorno, base de datos y arrancar servicios
 
-Reemplaza tu_usuario, tu_contraseña y sigiet según tu PostgreSQL local, y revisa en .env tus variables de MAIL_* e IMAP_* antes o después de ejecutar el comando:
-Bash
+Reemplaza `tu_usuario`, `tu_contraseña` y `sigiet` según tu PostgreSQL local, y revisa en `.env` tus variables de `MAIL_*` e `IMAP_*` antes o después de ejecutar el comando:
 
-cp .env.example .env && \
-php artisan key:generate && \
-sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=pgsql/' .env && \
-sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' .env && \
-sed -i 's/^DB_PORT=.*/DB_PORT=5432/' .env && \
-sed -i 's/^DB_DATABASE=.*/DB_DATABASE=sigiet/' .env && \
-sed -i 's/^DB_USERNAME=.*/DB_USERNAME=tu_usuario/' .env && \
-sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=tu_contraseña/' .env && \
-php artisan migrate --seed && \
-php artisan serve & \
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Edita el archivo `.env` con tus credenciales de PostgreSQL:
+
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sigiet
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
+```
+
+Luego ejecuta migraciones, seeders y levanta el servidor:
+
+```bash
+php artisan migrate --seed
+php artisan serve
+```
+
+En **otra terminal**, para que funcione la ingesta IMAP periódica y el envío automático de actas:
+
+```bash
 php artisan schedule:work
+```
 
-Contexto y Autoría
+La aplicación quedará disponible en `http://localhost:8000`.
+
+---
+
+## Contexto y Autoría
 
 Proyecto sociotecnológico desarrollado en el marco del Programa Nacional de Formación (PNF) en Ingeniería en Informática de la UPTYAB (Universidad Politécnica Territorial de Yaracuy "Arístides Bastidas"), implementado en producción para la Gobernación del Estado Yaracuy.
 
-    Equipo de desarrollo: 5 integrantes.
+- **Equipo de desarrollo:** 5 integrantes.
+- **Mi rol principal:** Arquitectura backend en Laravel, diseño y normalización del modelo de datos en PostgreSQL, implementación de RBAC y auditoría, ingesta IMAP, motor de reportes/actas y despliegue en producción.
 
-    Mi rol principal: Arquitectura backend en Laravel, diseño y normalización del modelo de datos en PostgreSQL, implementación de RBAC y auditoría, ingesta IMAP, motor de reportes/actas y despliegue en producción.
+---
 
-Desarrollado por Jordanys Parra · GitHub
+## Estado del Proyecto
+
+- ✅ Desplegado en producción en AlwaysData
+- ✅ Módulos de inventario, préstamos, soporte técnico, RBAC y auditoría operativos
+- ✅ Ingesta IMAP y generación automática de actas funcionando
+- 🔄 Mejoras pendientes: optimización de consultas, tests automatizados, mejoras de UI
+
+---
+
+## Contacto
+
+- **Autor:** Jordanys Parra
+- **GitHub:** [github.com/jordy-D-parra](https://github.com/jordy-D-parra)
+- **LinkedIn:** [linkedin.com/in/alejandro-parra-tigrera-1510bb44a](https://linkedin.com/in/alejandro-parra-tigrera-1510bb44a)
+- **Demo:** [sigiet.alwaysdata.net](https://sigiet.alwaysdata.net)
+
+Desarrollado por Jordanys Parra · [GitHub](https://github.com/jordy-D-parra)
