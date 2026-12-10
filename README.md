@@ -1,13 +1,11 @@
-
-```markdown
 # SIGIET — Sistema de Gestión de Inventario de Equipos Tecnológicos
 
 Plataforma web en producción desarrollada para centralizar el control de activos tecnológicos, la gestión de préstamos de equipos y la atención de soporte técnico en la **Dirección de Informática de la Gobernación del Estado Yaracuy**.
 
 Reemplaza el seguimiento manual y disperso por un flujo auditado con control de acceso por roles, ingesta automatizada de incidencias por correo electrónico y generación de documentación institucional.
 
-🔗 **Demo en producción:** [sigiet.alwaysdata.net](https://sigiet.alwaysdata.net)  
-👤 **Credenciales de prueba:** Usuario `prueba` · Contraseña `prueba`
+- **Demo en producción:** [sigiet.alwaysdata.net](https://sigiet.alwaysdata.net)
+- **Credenciales de prueba:** Usuario `prueba` · Contraseña `prueba`
 
 ---
 
@@ -46,9 +44,11 @@ Reemplaza el seguimiento manual y disperso por un flujo auditado con control de 
 
 ---
 
-## Vistas del Sistema
+## Interfaz y Vistas del Sistema
 
-> *Nota: Para visualizar las capturas en GitHub, guarda tus imágenes en la ruta `docs/screenshots/` con los nombres indicados o actualiza los enlaces.*
+> Guarda tus capturas en `docs/screenshots/` y completa los códigos hexadecimales reales de tu interfaz si deseas documentar la paleta visual.
+
+- **Paleta de interfaz:** Pendiente de completar con los códigos hexadecimales de la app (`#...`).
 
 | Panel Principal | Gestión de Inventario y Soporte |
 | :---: | :---: |
@@ -64,79 +64,36 @@ Reemplaza el seguimiento manual y disperso por un flujo auditado con control de 
 - PostgreSQL >= 14
 - Node.js y NPM (para compilación de assets)
 
-### Pasos de configuración
+### 1. Clonar el repositorio e instalar dependencias
 
-1. **Clonar el repositorio e instalar dependencias:**
-   ```bash
-   git clone [https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git](https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git)
-   cd NOMBRE-DEL-REPO
-   composer install
-   npm install && npm run build
-
-```
-
-2. **Configurar variables de entorno:**
 ```bash
-cp .env.example .env
-php artisan key:generate
+git clone [https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git](https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git)
+cd NOMBRE-DEL-REPO
+composer install
+npm install && npm run build
+2. Configurar entorno, base de datos y arrancar servicios
 
-```
+Reemplaza tu_usuario, tu_contraseña y sigiet según tu PostgreSQL local, y revisa en .env tus variables de MAIL_* e IMAP_* antes o después de ejecutar el comando:
+Bash
 
-
-3. **Ajustar credenciales en el archivo `.env`:**
-Configura la conexión a PostgreSQL, el servidor SMTP para el envío de actas y las credenciales IMAP para la ingesta de tickets:
-```env
-DB_CONNECTION=pgsql
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_DATABASE=sigiet
-DB_USERNAME=tu_usuario
-DB_PASSWORD=tu_contraseña
-
-MAIL_MAILER=smtp
-# ... configuración SMTP
-
-IMAP_HOST=imap.tudominio.com
-IMAP_PORT=993
-IMAP_USERNAME=soporte@tudominio.com
-IMAP_PASSWORD=tu_clave_imap
-
-```
-
-
-4. **Ejecutar migraciones y seeders:**
-```bash
-php artisan migrate --seed
-
-```
-
-
-5. **Iniciar el servidor local y el planificador de tareas (para la ingesta IMAP):**
-```bash
-php artisan serve
+cp .env.example .env && \
+php artisan key:generate && \
+sed -i 's/^DB_CONNECTION=.*/DB_CONNECTION=pgsql/' .env && \
+sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' .env && \
+sed -i 's/^DB_PORT=.*/DB_PORT=5432/' .env && \
+sed -i 's/^DB_DATABASE=.*/DB_DATABASE=sigiet/' .env && \
+sed -i 's/^DB_USERNAME=.*/DB_USERNAME=tu_usuario/' .env && \
+sed -i 's/^DB_PASSWORD=.*/DB_PASSWORD=tu_contraseña/' .env && \
+php artisan migrate --seed && \
+php artisan serve & \
 php artisan schedule:work
 
-```
+Contexto y Autoría
 
+Proyecto sociotecnológico desarrollado en el marco del Programa Nacional de Formación (PNF) en Ingeniería en Informática de la UPTYAB (Universidad Politécnica Territorial de Yaracuy "Arístides Bastidas"), implementado en producción para la Gobernación del Estado Yaracuy.
 
+    Equipo de desarrollo: 5 integrantes.
 
----
+    Mi rol principal: Arquitectura backend en Laravel, diseño y normalización del modelo de datos en PostgreSQL, implementación de RBAC y auditoría, ingesta IMAP, motor de reportes/actas y despliegue en producción.
 
-## Contexto y Autoría
-
-Proyecto sociotecnológico desarrollado en el marco del **Programa Nacional de Formación (PNF) en Ingeniería en Informática** de la **UPTYAB** (Universidad Politécnica Territorial de Yaracuy "Arístides Bastidas"), implementado en producción para la Gobernación del Estado Yaracuy.
-
-* **Equipo de desarrollo:** 5 integrantes.
-* **Mi rol principal:** Arquitectura backend en Laravel, diseño y normalización del modelo de datos en PostgreSQL, implementación de RBAC y auditoría, ingesta IMAP, motor de reportes/actas y despliegue en producción.
-
----
-
-**Desarrollado por [Jordanys Parra**](https://jordy-d-parra.github.io/mi-portafolio/) · [GitHub](https://www.google.com/search?q=https://github.com/jordy-D-parra)
-
-```
-
-### Dos pequeños ajustes antes de hacer `git push`:
-1. En el paso 1 de instalación, cambia `NOMBRE-DEL-REPO` por el slug exacto que tiene tu repositorio en GitHub.
-2. Verifica en tu `.env.example` cómo nombraste exactamente las variables de IMAP (por si usaste `IMAP_HOST` u otro prefijo del paquete que instalaste) para que coincidan al pie de la letra con el ejemplo del README.
-
-```
+Desarrollado por Jordanys Parra · GitHub
