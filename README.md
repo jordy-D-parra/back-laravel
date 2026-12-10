@@ -1,58 +1,142 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+```markdown
+# SIGIET — Sistema de Gestión de Inventario de Equipos Tecnológicos
 
-## About Laravel
+Plataforma web en producción desarrollada para centralizar el control de activos tecnológicos, la gestión de préstamos de equipos y la atención de soporte técnico en la **Dirección de Informática de la Gobernación del Estado Yaracuy**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Reemplaza el seguimiento manual y disperso por un flujo auditado con control de acceso por roles, ingesta automatizada de incidencias por correo electrónico y generación de documentación institucional.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+🔗 **Demo en producción:** [sigiet.alwaysdata.net](https://sigiet.alwaysdata.net)  
+👤 **Credenciales de prueba:** Usuario `prueba` · Contraseña `prueba`
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Características Principales
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. Inventario y Trazabilidad de Activos
+- Registro detallado de equipos tecnológicos (hardware, periféricos, componentes y estado operativo).
+- Historial completo de asignaciones, ubicaciones, cambios de estado y mantenimientos realizados.
+- Control de disponibilidad en tiempo real para evitar conflictos en préstamos.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 2. Gestión de Préstamos y Soporte Técnico
+- Flujo estructurado para solicitudes de préstamo de equipos y órdenes de servicio técnico.
+- **Ingesta automatizada vía IMAP:** Lectura periódica de correos electrónicos institucionales para convertir incidencias entrantes en tickets de soporte de forma automática.
+- Seguimiento de estados desde la recepción hasta el cierre y entrega del equipo.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 3. Seguridad, Roles y Auditoría
+- **Alta controlada:** Sin registro público abierto; los administradores crean y gestionan las cuentas y credenciales del personal conforme a las políticas de seguridad institucional.
+- **Control de Acceso Basado en Roles (RBAC):** Permisos granulares según el perfil operativo dentro de la dirección.
+- **Auditoría de acciones:** Registro histórico de operaciones críticas (creación, edición, cambios de estado y movimientos de inventario).
 
-## Agentic Development
+### 4. Reportería Institucional y Actas Automatizadas
+- **13 reportes descargables (PDF y Excel):** Estadísticas operativas, listados de inventario por estado/ubicación, historial de soporte técnico, métricas de préstamos y consolidados administrativos.
+- **3 actas transaccionales vía correo electrónico:** Generación y envío automático en PDF de actas de entrega, recepción y conformidad directamente al correo del solicitante al aprobarse préstamos o cerrarse servicios técnicos.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Stack Tecnológico
 
-php artisan boost:install
+| Capa | Tecnologías |
+| :--- | :--- |
+| **Backend** | PHP 8.x · Laravel |
+| **Base de Datos** | PostgreSQL (34 migraciones, integridad referencial y trazabilidad) |
+| **Frontend** | Blade · Bootstrap · JavaScript |
+| **Integraciones** | Cliente IMAP (ingesta de tickets) · Generación de PDF y hojas de cálculo Excel · SMTP transaccional |
+| **Despliegue** | Entorno Linux en AlwaysData |
+
+---
+
+## Vistas del Sistema
+
+> *Nota: Para visualizar las capturas en GitHub, guarda tus imágenes en la ruta `docs/screenshots/` con los nombres indicados o actualiza los enlaces.*
+
+| Panel Principal | Gestión de Inventario y Soporte |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Inventario](docs/screenshots/inventario.png) |
+
+---
+
+## Instalación y Despliegue Local
+
+### Requisitos previos
+- PHP >= 8.2 con extensiones `pdo_pgsql`, `pgsql`, `imap`, `gd`, `mbstring`, `xml`, `zip`
+- Composer
+- PostgreSQL >= 14
+- Node.js y NPM (para compilación de assets)
+
+### Pasos de configuración
+
+1. **Clonar el repositorio e instalar dependencias:**
+   ```bash
+   git clone [https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git](https://github.com/jordy-D-parra/NOMBRE-DEL-REPO.git)
+   cd NOMBRE-DEL-REPO
+   composer install
+   npm install && npm run build
+
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+2. **Configurar variables de entorno:**
+```bash
+cp .env.example .env
+php artisan key:generate
 
-## Contributing
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-## Code of Conduct
+3. **Ajustar credenciales en el archivo `.env`:**
+Configura la conexión a PostgreSQL, el servidor SMTP para el envío de actas y las credenciales IMAP para la ingesta de tickets:
+```env
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sigiet
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+MAIL_MAILER=smtp
+# ... configuración SMTP
 
-## Security Vulnerabilities
+IMAP_HOST=imap.tudominio.com
+IMAP_PORT=993
+IMAP_USERNAME=soporte@tudominio.com
+IMAP_PASSWORD=tu_clave_imap
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
 
-## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+4. **Ejecutar migraciones y seeders:**
+```bash
+php artisan migrate --seed
+
+```
+
+
+5. **Iniciar el servidor local y el planificador de tareas (para la ingesta IMAP):**
+```bash
+php artisan serve
+php artisan schedule:work
+
+```
+
+
+
+---
+
+## Contexto y Autoría
+
+Proyecto sociotecnológico desarrollado en el marco del **Programa Nacional de Formación (PNF) en Ingeniería en Informática** de la **UPTYAB** (Universidad Politécnica Territorial de Yaracuy "Arístides Bastidas"), implementado en producción para la Gobernación del Estado Yaracuy.
+
+* **Equipo de desarrollo:** 5 integrantes.
+* **Mi rol principal:** Arquitectura backend en Laravel, diseño y normalización del modelo de datos en PostgreSQL, implementación de RBAC y auditoría, ingesta IMAP, motor de reportes/actas y despliegue en producción.
+
+---
+
+**Desarrollado por [Jordanys Parra**](https://jordy-d-parra.github.io/mi-portafolio/) · [GitHub](https://www.google.com/search?q=https://github.com/jordy-D-parra)
+
+```
+
+### Dos pequeños ajustes antes de hacer `git push`:
+1. En el paso 1 de instalación, cambia `NOMBRE-DEL-REPO` por el slug exacto que tiene tu repositorio en GitHub.
+2. Verifica en tu `.env.example` cómo nombraste exactamente las variables de IMAP (por si usaste `IMAP_HOST` u otro prefijo del paquete que instalaste) para que coincidan al pie de la letra con el ejemplo del README.
+
+```
