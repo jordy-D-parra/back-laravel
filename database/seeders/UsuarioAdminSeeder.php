@@ -34,12 +34,15 @@ class UsuarioAdminSeeder extends Seeder
                 ['nombre' => 'secretaria'],
                 ['descripcion' => 'Secretaria del departamento - Solo lectura en inventario, puede gestionar trabajadores']
             ),
+            'prueba' => Rol::firstOrCreate(
+                ['nombre' => 'prueba'],
+                ['descripcion' => 'Cuenta de demostración - Acceso total excepto auditoría, usuarios y roles']
+            ),
         ];
 
         // ============================================
         // 2. DEFINICIÓN DE USUARIOS
         // ============================================
-        // Cada usuario se asocia a un trabajador por CÉDULA (solo dígitos, sin V-)
         $usuariosData = [
             // ========== 0: USUARIO DE PRUEBA PÚBLICO ==========
             [
@@ -71,7 +74,7 @@ class UsuarioAdminSeeder extends Seeder
 
             // ========== 3: INGENIERO ==========
             [
-                'cedula_trabajador' => '17890123',   // María González
+                'cedula_trabajador' => '17890123',
                 'usuario' => 'mgonzalez',
                 'password' => 'Ingeniero2024$',
                 'rol' => 'ingeniero',
@@ -81,7 +84,7 @@ class UsuarioAdminSeeder extends Seeder
 
             // ========== 4-6: TÉCNICOS ==========
             [
-                'cedula_trabajador' => '15456789',   // Carlos Rodríguez
+                'cedula_trabajador' => '15456789',
                 'usuario' => 'crodriguez',
                 'password' => 'Tecnico2024$',
                 'rol' => 'tecnico',
@@ -89,7 +92,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '20123456',   // Luis Pérez
+                'cedula_trabajador' => '20123456',
                 'usuario' => 'lperez',
                 'password' => 'Tecnico2024$',
                 'rol' => 'tecnico',
@@ -97,7 +100,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '22334455',   // Ana Martínez
+                'cedula_trabajador' => '22334455',
                 'usuario' => 'amartinez',
                 'password' => 'Tecnico2024$',
                 'rol' => 'tecnico',
@@ -107,7 +110,7 @@ class UsuarioAdminSeeder extends Seeder
 
             // ========== 7-8: SECRETARIAS ==========
             [
-                'cedula_trabajador' => '13456789',   // Patricia Mendoza (antes 17890123 duplicada)
+                'cedula_trabajador' => '13456789',
                 'usuario' => 'pmendoza',
                 'password' => 'Secretaria2024$',
                 'rol' => 'secretaria',
@@ -115,7 +118,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '15987654',   // Valentina Silva
+                'cedula_trabajador' => '15987654',
                 'usuario' => 'vsilva',
                 'password' => 'Secretaria2024$',
                 'rol' => 'secretaria',
@@ -123,9 +126,9 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
 
-            // ========== 9-12: MÁS USUARIOS (roles variados) ==========
+            // ========== 9-12: MÁS USUARIOS ==========
             [
-                'cedula_trabajador' => '18987654',   // Pedro Ramírez
+                'cedula_trabajador' => '18987654',
                 'usuario' => 'pramirez',
                 'password' => 'Usuario2024$',
                 'rol' => 'ingeniero',
@@ -133,7 +136,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '13765432',   // José Fernández
+                'cedula_trabajador' => '13765432',
                 'usuario' => 'jfernandez',
                 'password' => 'Usuario2024$',
                 'rol' => 'ingeniero',
@@ -141,7 +144,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '16543210',   // Laura Díaz
+                'cedula_trabajador' => '16543210',
                 'usuario' => 'ldiaz',
                 'password' => 'Usuario2024$',
                 'rol' => 'secretaria',
@@ -149,7 +152,7 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
             [
-                'cedula_trabajador' => '12345098',   // Jorge Méndez
+                'cedula_trabajador' => '12345098',
                 'usuario' => 'jmendez',
                 'password' => 'Usuario2024$',
                 'rol' => 'tecnico',
@@ -157,9 +160,9 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
 
-            // ========== 13: USUARIO INACTIVO (para pruebas) ==========
+            // ========== 13: USUARIO INACTIVO ==========
             [
-                'cedula_trabajador' => '19012345',   // Sofía Rojas
+                'cedula_trabajador' => '19012345',
                 'usuario' => 'srojas',
                 'password' => 'Usuario2024$',
                 'rol' => 'secretaria',
@@ -167,9 +170,9 @@ class UsuarioAdminSeeder extends Seeder
                 'must_change_password' => false,
             ],
 
-            // ========== 14: USUARIO CON CAMBIO DE CONTRASEÑA PENDIENTE ==========
+            // ========== 14: CAMBIO DE CONTRASEÑA PENDIENTE ==========
             [
-                'cedula_trabajador' => '14456789',   // Miguel Hernández
+                'cedula_trabajador' => '14456789',
                 'usuario' => 'mhernandez',
                 'password' => 'Temporal2024$',
                 'rol' => 'tecnico',
@@ -179,7 +182,7 @@ class UsuarioAdminSeeder extends Seeder
 
             // ========== 15: NUNCA HA INICIADO SESIÓN ==========
             [
-                'cedula_trabajador' => '20456789',   // Alberto Vargas (antes 20123456 duplicada)
+                'cedula_trabajador' => '20456789',
                 'usuario' => 'avargas',
                 'password' => 'Usuario2024$',
                 'rol' => 'tecnico',
@@ -197,7 +200,6 @@ class UsuarioAdminSeeder extends Seeder
 
         foreach ($usuariosData as $data) {
             try {
-                // Buscar trabajador por cédula (solo dígitos en BD)
                 $trabajador = Trabajador::where('cedula', $data['cedula_trabajador'])->first();
 
                 if (!$trabajador) {
@@ -206,11 +208,9 @@ class UsuarioAdminSeeder extends Seeder
                     continue;
                 }
 
-                // Verificar si el trabajador ya tiene un usuario
                 $usuarioExistente = Usuario::where('trabajador_id', $trabajador->id)->first();
 
                 if ($usuarioExistente) {
-                    // Actualizar el existente
                     $usuarioExistente->update([
                         'usuario' => $data['usuario'],
                         'password' => Hash::make($data['password']),
@@ -222,7 +222,6 @@ class UsuarioAdminSeeder extends Seeder
                     continue;
                 }
 
-                // Crear nuevo usuario
                 Usuario::create([
                     'usuario' => $data['usuario'],
                     'password' => Hash::make($data['password']),
@@ -252,7 +251,6 @@ class UsuarioAdminSeeder extends Seeder
         $this->command->info('   • Total en sistema: ' . Usuario::count());
         $this->command->newLine();
 
-        // Tabla de usuarios creados
         $this->command->table(
             ['Usuario', 'Nombre Completo', 'Email', 'Rol', 'Status'],
             Usuario::with(['trabajador', 'rol'])
@@ -268,11 +266,10 @@ class UsuarioAdminSeeder extends Seeder
                 ->toArray()
         );
 
-        // Credenciales de prueba
         $this->command->newLine();
         $this->command->info('🔑 CREDENCIALES DE PRUEBA:');
         $this->command->line('   ─────────────────────────────────────');
-        $this->command->line('   PRUEBA:     prueba / prueba   (admin público)');
+        $this->command->line('   PRUEBA:     prueba / prueba   (demo pública, sin auditoría/roles/usuarios)');
         $this->command->line('   ADMIN:      jordy / Mortadela1$');
         $this->command->line('   ADMIN:      melo / Melo2004$');
         $this->command->line('   INGENIERO:  mgonzalez / Ingeniero2024$');
@@ -283,7 +280,6 @@ class UsuarioAdminSeeder extends Seeder
         $this->command->line('   SECRETARIA: vsilva / Secretaria2024$');
         $this->command->line('   ─────────────────────────────────────');
 
-        // Resumen por rol
         $this->command->newLine();
         $this->command->info('📊 USUARIOS POR ROL:');
         foreach ($roles as $nombre => $rol) {
